@@ -269,391 +269,18 @@
         }
       }
 
-      /* =========================================
-       3D 悬浮蛋糕（纯 CSS，无图片）
-       ========================================= */
+      /* Canvas particle cake */
       .cake-wrap {
         position: relative;
-        width: min(260px, 72vw);
-        height: 280px;
-        /* 上下浮动 + 阴影呼吸，营造 3D 悬浮感 */
-        animation: cakeFloat 3.6s ease-in-out infinite;
-        transform-style: preserve-3d;
-        perspective: 800px;
+        width: min(320px, 80vw);
+        height: 300px;
+        filter: drop-shadow(0 26px 18px rgba(8, 0, 20, 0.48));
       }
 
-      @keyframes cakeFloat {
-        0%,
-        100% {
-          transform: translateY(0);
-          filter: drop-shadow(0 28px 18px rgba(8, 0, 20, 0.72));
-        }
-        50% {
-          transform: translateY(-18px);
-          filter: drop-shadow(0 42px 26px rgba(8, 0, 20, 0.42));
-        }
-      }
-
-      .cake {
-        position: relative;
+      #cakeCanvas {
+        display: block;
         width: 100%;
         height: 100%;
-      }
-
-      /* 盘子 */
-      .plate {
-        position: absolute;
-        left: 50%;
-        bottom: 8px;
-        width: 118%;
-        height: 28px;
-        transform: translateX(-50%);
-        background: linear-gradient(
-          180deg,
-          #f4e9d4 0%,
-          #c9b48a 55%,
-          #9a8258 100%
-        );
-        border-radius: 50%;
-        box-shadow:
-          0 10px 0 #6d5734,
-          0 18px 24px rgba(0, 0, 0, 0.45),
-          inset 0 4px 8px rgba(255, 255, 255, 0.55);
-      }
-
-      .plate::after {
-        content: "";
-        position: absolute;
-        left: 8%;
-        right: 8%;
-        top: 6px;
-        height: 8px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.28);
-      }
-
-      /* 蛋糕层通用结构：圆柱体侧面 + 顶部椭圆 */
-      .layer {
-        position: absolute;
-        left: 50%;
-        transform: translateX(-50%);
-        border-radius: 10px 10px 18px 18px;
-      }
-
-      .layer::before {
-        content: "";
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: -16px;
-        height: 32px;
-        border-radius: 50%;
-      }
-
-      .layer-bottom {
-        bottom: 36px;
-        width: 88%;
-        height: 56px;
-        background: linear-gradient(90deg, #c45a78, #f08aa8 45%, #d66a88);
-        box-shadow:
-          inset 0 -10px 14px rgba(80, 10, 30, 0.28),
-          0 10px 0 #8a3550;
-      }
-
-      .layer-bottom::before {
-        background: radial-gradient(ellipse at 40% 40%, #ffd0dc, #f29bb3 70%);
-      }
-
-      .layer-mid {
-        bottom: 92px;
-        width: 74%;
-        height: 50px;
-        background: linear-gradient(90deg, #8b5cf6, #c4b5fd 50%, #7c3aed);
-        box-shadow:
-          inset 0 -10px 14px rgba(40, 10, 80, 0.3),
-          0 10px 0 #5b21b6;
-      }
-
-      .layer-mid::before {
-        background: radial-gradient(ellipse at 40% 40%, #efe6ff, #d8b4fe 70%);
-      }
-
-      .layer-top {
-        bottom: 142px;
-        width: 60%;
-        height: 44px;
-        background: linear-gradient(90deg, #f59e0b, #fde68a 48%, #d97706);
-        box-shadow:
-          inset 0 -10px 14px rgba(120, 60, 0, 0.28),
-          0 10px 0 #b45309;
-      }
-
-      .layer-top::before {
-        background: radial-gradient(ellipse at 40% 40%, #fff7d6, #fcd34d 72%);
-      }
-
-      /* 顶部奶油波浪 */
-      .cream {
-        position: absolute;
-        left: 50%;
-        bottom: 182px;
-        width: 62%;
-        height: 26px;
-        transform: translateX(-50%);
-        z-index: 2;
-      }
-
-      .cream span {
-        position: absolute;
-        bottom: 0;
-        width: 28%;
-        height: 28px;
-        background: radial-gradient(circle at 50% 40%, #fff, #ffe9f4 70%);
-        border-radius: 50% 50% 46% 46%;
-        box-shadow: 0 4px 0 #f9a8d4;
-      }
-
-      .cream span:nth-child(1) {
-        left: -4%;
-      }
-      .cream span:nth-child(2) {
-        left: 18%;
-        height: 34px;
-      }
-      .cream span:nth-child(3) {
-        left: 40%;
-        height: 30px;
-      }
-      .cream span:nth-child(4) {
-        left: 62%;
-        height: 34px;
-      }
-      .cream span:nth-child(5) {
-        left: 82%;
-      }
-
-      /* 草莓装饰 */
-      .berry {
-        position: absolute;
-        width: 14px;
-        height: 16px;
-        background: radial-gradient(circle at 30% 30%, #ff6b81, #c81e3a);
-        border-radius: 50% 50% 45% 45%;
-        z-index: 3;
-        box-shadow: 0 3px 0 #8b1024;
-      }
-
-      .berry::after {
-        content: "";
-        position: absolute;
-        top: -5px;
-        left: 3px;
-        width: 8px;
-        height: 7px;
-        background: #22c55e;
-        clip-path: polygon(50% 0, 0 100%, 100% 100%);
-      }
-
-      .berry.a {
-        left: 28%;
-        top: 54px;
-      }
-      .berry.b {
-        left: 62%;
-        top: 50px;
-      }
-
-      /* 彩色糖针 */
-      .sprinkle {
-        position: absolute;
-        width: 8px;
-        height: 3px;
-        border-radius: 2px;
-        z-index: 3;
-      }
-
-      .sprinkle:nth-child(1) {
-        background: #60a5fa;
-        left: 36%;
-        top: 78px;
-        transform: rotate(28deg);
-      }
-      .sprinkle:nth-child(2) {
-        background: #f472b6;
-        left: 52%;
-        top: 72px;
-        transform: rotate(-18deg);
-      }
-      .sprinkle:nth-child(3) {
-        background: #34d399;
-        left: 44%;
-        top: 88px;
-        transform: rotate(62deg);
-      }
-      .sprinkle:nth-child(4) {
-        background: #fbbf24;
-        left: 58%;
-        top: 92px;
-        transform: rotate(-40deg);
-      }
-
-      /* 蜡烛 */
-      .candles {
-        position: absolute;
-        left: 50%;
-        bottom: 198px;
-        width: 70%;
-        height: 70px;
-        transform: translateX(-50%);
-        z-index: 4;
-      }
-
-      .candle {
-        position: absolute;
-        bottom: 0;
-        width: 9px;
-        height: 42px;
-        border-radius: 3px 3px 2px 2px;
-        background: repeating-linear-gradient(
-          180deg,
-          #fff 0 6px,
-          #fda4af 6px 12px
-        );
-        box-shadow:
-          2px 0 0 rgba(0, 0, 0, 0.12),
-          inset -2px 0 4px rgba(255, 255, 255, 0.7);
-      }
-
-      .candle:nth-child(1) {
-        left: 18%;
-        height: 46px;
-        background: repeating-linear-gradient(
-          180deg,
-          #fff 0 6px,
-          #93c5fd 6px 12px
-        );
-      }
-      .candle:nth-child(2) {
-        left: 36%;
-        height: 52px;
-      }
-      .candle:nth-child(3) {
-        left: 52%;
-        height: 48px;
-        background: repeating-linear-gradient(
-          180deg,
-          #fff 0 6px,
-          #c4b5fd 6px 12px
-        );
-      }
-      .candle:nth-child(4) {
-        left: 68%;
-        height: 54px;
-        background: repeating-linear-gradient(
-          180deg,
-          #fff 0 6px,
-          #86efac 6px 12px
-        );
-      }
-      .candle:nth-child(5) {
-        left: 84%;
-        height: 44px;
-      }
-
-      .wick {
-        position: absolute;
-        top: -6px;
-        left: 50%;
-        width: 2px;
-        height: 7px;
-        transform: translateX(-50%);
-        background: #3f3f46;
-        border-radius: 1px;
-      }
-
-      /* 火焰：闪烁 + 发光 */
-      .flame {
-        position: absolute;
-        top: -22px;
-        left: 50%;
-        width: 12px;
-        height: 20px;
-        transform: translateX(-50%);
-        background: radial-gradient(
-          circle at 50% 70%,
-          #fff7cc 0 18%,
-          #ffd166 32%,
-          #ff7a18 70%,
-          transparent 72%
-        );
-        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-        filter: blur(0.2px);
-        animation: flicker 0.18s infinite alternate;
-        box-shadow:
-          0 0 8px 3px rgba(255, 180, 40, 0.9),
-          0 0 18px 8px rgba(255, 90, 20, 0.55),
-          0 -6px 16px 4px rgba(255, 220, 120, 0.35);
-        transform-origin: 50% 100%;
-        transition:
-          opacity 0.45s ease,
-          transform 0.45s ease,
-          filter 0.45s ease;
-      }
-
-      @keyframes flicker {
-        from {
-          transform: translateX(-50%) scale(0.92) rotate(-4deg);
-          opacity: 0.85;
-        }
-        to {
-          transform: translateX(-50%) scale(1.08) rotate(5deg);
-          opacity: 1;
-        }
-      }
-
-      /* 熄灭后的轻烟 */
-      .smoke {
-        position: absolute;
-        top: -28px;
-        left: 50%;
-        width: 6px;
-        height: 18px;
-        transform: translateX(-50%);
-        border-radius: 50%;
-        background: radial-gradient(
-          circle,
-          rgba(220, 220, 230, 0.55),
-          transparent 70%
-        );
-        opacity: 0;
-        pointer-events: none;
-      }
-
-      /* 许愿后：火焰熄灭 */
-      body.wished .flame {
-        opacity: 0;
-        transform: translateX(-50%) scale(0.2) translateY(8px);
-        filter: blur(6px);
-        animation: none;
-        box-shadow: none;
-      }
-
-      body.wished .smoke {
-        animation: riseSmoke 1.6s ease-out forwards;
-      }
-
-      @keyframes riseSmoke {
-        0% {
-          opacity: 0;
-          transform: translateX(-50%) translateY(8px) scale(0.6);
-        }
-        30% {
-          opacity: 0.7;
-        }
-        100% {
-          opacity: 0;
-          transform: translateX(-50%) translateY(-26px) scale(1.4);
-        }
       }
 
       /* =========================================
@@ -848,7 +475,7 @@
       /* 手机端再压缩一点蛋糕尺寸 */
       @media (max-width: 480px) {
         .cake-wrap {
-          height: 250px;
+          height: 280px;
         }
         .wish-btn {
           font-size: 15px;
@@ -892,10 +519,173 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .cake-wrap,
-        .flame,
         .wish-btn,
         .hint {
+          animation: none;
+        }
+      }
+
+      .interaction-page {
+        gap: 0;
+      }
+
+      .note-hint {
+        margin-bottom: 20px;
+        color: rgba(255, 236, 190, 0.84);
+        font-size: 14px;
+        letter-spacing: 0.18em;
+        animation: hintPulse 2.8s ease-in-out infinite;
+      }
+
+      .sticky-note {
+        position: relative;
+        width: min(390px, 84vw);
+        height: 190px;
+        perspective: 1100px;
+        cursor: pointer;
+        outline: none;
+        transform: rotate(-2deg);
+        transition:
+          height 0.85s cubic-bezier(0.2, 0.75, 0.25, 1),
+          transform 0.35s ease;
+      }
+
+      .sticky-note:hover {
+        transform: rotate(0deg) translateY(-3px);
+      }
+
+      .sticky-note:focus-visible {
+        border-radius: 4px;
+        box-shadow: 0 0 0 3px rgba(255, 210, 122, 0.7);
+      }
+
+      .sticky-note.is-open {
+        height: min(380px, 54vh);
+        transform: rotate(0deg);
+      }
+
+      .note-paper {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        border: 1px solid rgba(123, 81, 24, 0.22);
+        background:
+          repeating-linear-gradient(
+            0deg,
+            rgba(132, 91, 33, 0.035) 0,
+            rgba(132, 91, 33, 0.035) 1px,
+            transparent 1px,
+            transparent 5px
+          ),
+          linear-gradient(135deg, #fff2b7, #f8df8a 75%, #f3d37a);
+        box-shadow:
+          0 28px 48px rgba(0, 0, 0, 0.34),
+          0 8px 14px rgba(0, 0, 0, 0.2),
+          inset 0 1px 0 rgba(255, 255, 255, 0.72),
+          inset 0 -2px 4px rgba(153, 101, 28, 0.14);
+        transform-style: preserve-3d;
+      }
+
+      .note-paper::before,
+      .note-paper::after {
+        position: absolute;
+        z-index: 2;
+        left: 0;
+        right: 0;
+        height: 1px;
+        content: "";
+        pointer-events: none;
+        background: rgba(255, 255, 255, 0.55);
+      }
+
+      .note-paper::before {
+        top: 1px;
+      }
+
+      .note-paper::after {
+        bottom: 1px;
+        background: rgba(126, 84, 27, 0.16);
+      }
+
+      .note-inside {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 34px 30px;
+        color: #59421f;
+        opacity: 0;
+        transition: opacity 0.4s 0.35s ease;
+      }
+
+      .note-inside p {
+        font-family: "KaiTi", "STKaiti", "楷体", "Segoe Print", cursive;
+        font-size: clamp(18px, 4vw, 23px);
+        line-height: 2;
+        letter-spacing: 0.08em;
+      }
+
+      .note-cover {
+        position: absolute;
+        z-index: 1;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-bottom: 1px solid rgba(132, 91, 33, 0.26);
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 22%),
+          linear-gradient(135deg, #fff0ae, #f7dc82);
+        box-shadow: 0 8px 14px rgba(103, 68, 23, 0.18);
+        transform-origin: center bottom;
+        transform-style: preserve-3d;
+        transition: transform 0.9s cubic-bezier(0.2, 0.75, 0.25, 1);
+        backface-visibility: hidden;
+      }
+
+      .note-cover span {
+        color: #8d672a;
+        font-family: "KaiTi", "STKaiti", "楷体", cursive;
+        font-size: 18px;
+        letter-spacing: 0.18em;
+      }
+
+      .sticky-note.is-open .note-cover {
+        height: 50%;
+        transform: rotateX(-180deg);
+      }
+
+      .sticky-note.is-open .note-inside {
+        opacity: 1;
+      }
+
+      .interaction-page .page-action-btn {
+        margin-top: 32px;
+      }
+
+      @media (max-width: 480px) {
+        .cake-wrap {
+          height: 280px;
+        }
+
+        .sticky-note.is-open {
+          height: min(360px, 52vh);
+        }
+
+        .note-inside {
+          padding: 26px 22px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .sticky-note,
+        .note-cover,
+        .note-hint {
+          transition: none;
           animation: none;
         }
       }
@@ -913,43 +703,12 @@
         <main class="stage">
           <p class="hint">MAKE A WISH</p>
 
-          <!-- 纯 CSS 多层生日蛋糕 -->
+          <!-- 由 1500+ 发光粒子绘制的 3D 蛋糕 -->
           <div class="cake-wrap" id="cakeWrap">
-            <div class="cake" id="cake">
-              <div class="candles">
-                <div class="candle">
-                  <i class="wick"></i><i class="flame"></i><i class="smoke"></i>
-                </div>
-                <div class="candle">
-                  <i class="wick"></i><i class="flame"></i><i class="smoke"></i>
-                </div>
-                <div class="candle">
-                  <i class="wick"></i><i class="flame"></i><i class="smoke"></i>
-                </div>
-                <div class="candle">
-                  <i class="wick"></i><i class="flame"></i><i class="smoke"></i>
-                </div>
-                <div class="candle">
-                  <i class="wick"></i><i class="flame"></i><i class="smoke"></i>
-                </div>
-              </div>
-
-              <div class="cream">
-                <span></span><span></span><span></span><span></span
-                ><span></span>
-              </div>
-              <div class="berry a"></div>
-              <div class="berry b"></div>
-              <i class="sprinkle"></i>
-              <i class="sprinkle"></i>
-              <i class="sprinkle"></i>
-              <i class="sprinkle"></i>
-
-              <div class="layer layer-top"></div>
-              <div class="layer layer-mid"></div>
-              <div class="layer layer-bottom"></div>
-              <div class="plate"></div>
-            </div>
+            <canvas
+              id="cakeCanvas"
+              aria-label="由发光粒子组成的生日蛋糕"
+            ></canvas>
           </div>
 
           <button class="wish-btn" id="wishBtn" type="button">点击许愿</button>
@@ -1000,18 +759,29 @@
         </div>
       </section>
 
-      <section class="page interaction-page" aria-labelledby="interactionTitle">
-        <h2 class="page-heading" id="interactionTitle">生日快乐！</h2>
-        <p class="page-subtitle">还有一份小小的惊喜等着你</p>
-        <div class="page-actions">
-          <button class="page-action-btn" id="blessingBtn" type="button">
-            点我查看祝福
-          </button>
-          <button class="page-action-btn" id="backToTopBtn" type="button">
-            回到顶部
-          </button>
+      <section class="page interaction-page" aria-label="生日祝福信件">
+        <p class="note-hint" id="noteHint">点击拆开信件</p>
+        <div
+          class="sticky-note"
+          id="stickyNote"
+          role="button"
+          tabindex="0"
+          aria-expanded="false"
+          aria-label="点击拆开信件"
+          aria-controls="noteMessage"
+        >
+          <div class="note-paper">
+            <div class="note-inside" id="noteMessage" aria-hidden="true">
+              <p>（在这里写你想对她说的话）</p>
+            </div>
+            <div class="note-cover" aria-hidden="true">
+              <span>给你的一封信</span>
+            </div>
+          </div>
         </div>
-        <p class="greeting-message" id="greetingMessage" aria-live="polite"></p>
+        <button class="page-action-btn" id="backToTopBtn" type="button">
+          回到最初的地方
+        </button>
       </section>
     </div>
 
@@ -1135,12 +905,6 @@
       window.addEventListener("resize", updatePagePosition);
 
       document
-        .getElementById("blessingBtn")
-        .addEventListener("click", function () {
-          document.getElementById("greetingMessage").textContent =
-            FRIEND_NAME + "，愿新的一岁有数不尽的快乐与惊喜！";
-        });
-      document
         .getElementById("backToTopBtn")
         .addEventListener("click", function () {
           goToPage(0);
@@ -1150,6 +914,201 @@
       const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
       const rand = (a, b) => a + Math.random() * (b - a);
       const pick = (arr) => arr[(Math.random() * arr.length) | 0];
+
+      /* =========================================================
+       高密度 3D 粒子蛋糕：汇聚呼吸与许愿爆炸
+       ========================================================= */
+      const cakeCanvas = document.getElementById("cakeCanvas");
+      const cakeCtx = cakeCanvas.getContext("2d");
+      let cakeW = 0;
+      let cakeH = 0;
+      let cakeScale = 1;
+      let cakeParticles = [];
+      let cakeExploded = false;
+
+      function addCakeParticle(x, y, z, hue) {
+        cakeParticles.push({
+          x,
+          y,
+          z,
+          hue,
+          phase: rand(0, Math.PI * 2),
+          size: rand(0.8, 1.9),
+          px: 0,
+          py: 0,
+          vx: 0,
+          vy: 0,
+          alpha: 1,
+        });
+      }
+
+      function buildCakeParticles() {
+        cakeParticles = [];
+        const tiers = [
+          { radius: 99, bottom: 22, height: 58, hue: 337 },
+          { radius: 77, bottom: 80, height: 51, hue: 43 },
+          { radius: 56, bottom: 131, height: 45, hue: 202 },
+        ];
+
+        for (const tier of tiers) {
+          for (let i = 0; i < 330; i++) {
+            const angle = rand(0, Math.PI * 2);
+            const elevation = rand(0, tier.height);
+            addCakeParticle(
+              Math.cos(angle) * tier.radius,
+              tier.bottom + elevation,
+              Math.sin(angle) * tier.radius * 0.52,
+              tier.hue + rand(-19, 19),
+            );
+          }
+
+          for (let i = 0; i < 150; i++) {
+            const angle = rand(0, Math.PI * 2);
+            const radius = Math.sqrt(Math.random()) * tier.radius;
+            addCakeParticle(
+              Math.cos(angle) * radius,
+              tier.bottom + tier.height,
+              Math.sin(angle) * radius * 0.52,
+              tier.hue + rand(-24, 24),
+            );
+          }
+        }
+
+        for (let i = 0; i < 210; i++) {
+          const angle = rand(0, Math.PI * 2);
+          const radius = Math.sqrt(Math.random()) * 108;
+          addCakeParticle(
+            Math.cos(angle) * radius,
+            15,
+            Math.sin(angle) * radius * 0.3,
+            46 + rand(-16, 16),
+          );
+        }
+
+        for (let candle = 0; candle < 5; candle++) {
+          const candleX = (candle - 2) * 20;
+          const candleZ = (candle % 2 === 0 ? 1 : -1) * 5;
+          for (let i = 0; i < 30; i++) {
+            addCakeParticle(
+              candleX + rand(-2.2, 2.2),
+              176 + rand(0, 42),
+              candleZ + rand(-2, 2),
+              [202, 337, 43, 278, 190][candle] + rand(-12, 12),
+            );
+          }
+        }
+
+        for (const particle of cakeParticles) {
+          particle.px = cakeW / 2 + particle.x * cakeScale;
+          particle.py = cakeH * 0.86 - particle.y * cakeScale;
+          particle.px += rand(-36, 36) * cakeScale;
+          particle.py += rand(-36, 36) * cakeScale;
+        }
+      }
+
+      function resizeCake() {
+        const bounds = cakeCanvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cakeW = bounds.width;
+        cakeH = bounds.height;
+        cakeScale = Math.min(cakeW / 320, cakeH / 300);
+        cakeCanvas.width = Math.round(cakeW * dpr);
+        cakeCanvas.height = Math.round(cakeH * dpr);
+        cakeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (cakeParticles.length === 0) buildCakeParticles();
+      }
+
+      function burstCakeParticles() {
+        cakeExploded = true;
+        const centerX = cakeW / 2;
+        const centerY = cakeH * 0.52;
+        for (const particle of cakeParticles) {
+          const dx = particle.px - centerX;
+          const dy = particle.py - centerY;
+          const distance = Math.hypot(dx, dy) || 1;
+          const speed = rand(3.2, 10.5);
+          particle.vx = (dx / distance) * speed + rand(-2.5, 2.5);
+          particle.vy = (dy / distance) * speed + rand(-5.5, 1.5);
+        }
+      }
+
+      function drawCake(time) {
+        cakeCtx.clearRect(0, 0, cakeW, cakeH);
+        cakeCtx.globalCompositeOperation = "lighter";
+
+        const rotation = Math.sin(time * 0.00022) * 0.1;
+        const cosine = Math.cos(rotation);
+        const sine = Math.sin(rotation);
+
+        for (const particle of cakeParticles) {
+          if (cakeExploded) {
+            particle.vy += 0.12 * cakeScale;
+            particle.vx *= 0.991;
+            particle.vy *= 0.991;
+            particle.px += particle.vx;
+            particle.py += particle.vy;
+            particle.alpha -= 0.0016;
+          } else {
+            const rotatedX = particle.x * cosine + particle.z * sine;
+            const rotatedZ = particle.z * cosine - particle.x * sine;
+            const breathe = Math.sin(time * 0.0017 + particle.phase);
+            const targetX = cakeW / 2 + rotatedX * cakeScale;
+            const targetY =
+              cakeH * 0.86 -
+              (particle.y + breathe * 1.15) * cakeScale -
+              rotatedZ * 0.31 * cakeScale;
+            particle.vx += (targetX - particle.px) * 0.018;
+            particle.vy += (targetY - particle.py) * 0.018;
+            particle.vx *= 0.86;
+            particle.vy *= 0.86;
+            particle.px += particle.vx;
+            particle.py += particle.vy;
+            particle.alpha = 0.62 + (breathe + 1) * 0.19;
+          }
+
+          if (particle.alpha <= 0) continue;
+          const alpha = clamp(particle.alpha, 0, 1);
+          const radius = particle.size * cakeScale;
+          const color = "hsla(" + particle.hue + ", 100%, 72%, " + alpha + ")";
+          cakeCtx.beginPath();
+          cakeCtx.fillStyle = color;
+          cakeCtx.shadowColor = color;
+          cakeCtx.shadowBlur = cakeExploded ? 9 : 7;
+          cakeCtx.arc(
+            particle.px,
+            particle.py,
+            radius * (0.8 + alpha * 0.3),
+            0,
+            Math.PI * 2,
+          );
+          cakeCtx.fill();
+        }
+
+        cakeCtx.shadowBlur = 0;
+        cakeCtx.globalCompositeOperation = "source-over";
+      }
+
+      const stickyNote = document.getElementById("stickyNote");
+      const noteHint = document.getElementById("noteHint");
+
+      function openStickyNote() {
+        if (stickyNote.classList.contains("is-open")) return;
+        stickyNote.classList.add("is-open");
+        stickyNote.setAttribute("aria-expanded", "true");
+        stickyNote.setAttribute("aria-label", "信件已展开");
+        document
+          .getElementById("noteMessage")
+          .setAttribute("aria-hidden", "false");
+        noteHint.textContent = "愿这份心意，陪你度过每一个闪亮的日子";
+      }
+
+      stickyNote.addEventListener("click", openStickyNote);
+      stickyNote.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openStickyNote();
+        }
+      });
 
       /* =========================================================
        星空 Canvas：微微闪烁 + 缓慢漂移
@@ -1394,6 +1353,7 @@
       /* ---------- 主循环 ---------- */
       function loop(t) {
         drawStars(t);
+        drawCake(t);
         if (wishing || fireworks.length || sparks.length || confetti.length) {
           updateFx();
         }
@@ -1403,6 +1363,7 @@
       function onResize() {
         resizeStars();
         resizeFx();
+        resizeCake();
       }
 
       window.addEventListener("resize", onResize);
@@ -1419,6 +1380,7 @@
         if (done) return;
         done = true;
         wishing = true;
+        burstCakeParticles();
         document.body.classList.add("wished");
 
         // 立刻放几发礼花，并持续约 6 秒
