@@ -149,60 +149,141 @@
         letter-spacing: 0.12em;
       }
 
-      .photo-wall {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 22px;
-        width: min(940px, 100%);
-      }
-
-      .photo-frame {
-        padding: 12px 12px 18px;
-        border: 1px solid rgba(255, 255, 255, 0.42);
-        border-radius: 18px;
-        background: rgba(255, 255, 255, 0.12);
-        box-shadow:
-          0 18px 42px rgba(0, 0, 0, 0.32),
-          0 0 24px rgba(180, 130, 255, 0.16);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        transition:
-          transform 0.35s ease,
-          box-shadow 0.35s ease;
-      }
-
-      .photo-frame:nth-child(odd) {
-        transform: rotate(-2deg);
-      }
-      .photo-frame:nth-child(even) {
-        transform: rotate(2deg) translateY(12px);
-      }
-      .photo-frame:hover {
-        z-index: 1;
-        transform: translateY(-10px) rotate(0) scale(1.04);
-        box-shadow:
-          0 26px 52px rgba(0, 0, 0, 0.42),
-          0 0 32px rgba(255, 122, 217, 0.25);
-      }
-
-      .photo-frame img {
+      .gallery-page {
+        position: relative;
         display: block;
-        width: 100%;
-        height: clamp(180px, 35vh, 340px);
-        object-fit: cover;
-        border-radius: 11px;
+        overflow: hidden;
+        padding: 0;
+        isolation: isolate;
+      }
+
+      .gallery-page::before {
+        position: absolute;
+        z-index: 2;
+        inset: 0 0 auto;
+        height: 22vh;
+        content: "";
+        pointer-events: none;
         background: linear-gradient(
-          135deg,
-          rgba(255, 182, 222, 0.7),
-          rgba(125, 211, 252, 0.7)
+          180deg,
+          rgba(5, 6, 18, 0.94),
+          rgba(5, 6, 18, 0.58) 55%,
+          transparent
         );
       }
 
-      .photo-frame figcaption {
-        padding-top: 13px;
-        color: rgba(255, 255, 255, 0.92);
-        font-size: 14px;
-        letter-spacing: 0.1em;
+      .gallery-page .page-heading,
+      .gallery-page .page-subtitle {
+        position: absolute;
+        z-index: 4;
+        left: 50%;
+        width: min(90vw, 700px);
+        transform: translateX(-50%);
+        text-shadow:
+          0 2px 18px rgba(0, 0, 0, 0.8),
+          0 0 24px rgba(185, 140, 255, 0.45);
+        pointer-events: none;
+      }
+
+      .gallery-page .page-heading {
+        top: clamp(24px, 5vh, 52px);
+        margin: 0;
+      }
+
+      .gallery-page .page-subtitle {
+        top: clamp(76px, 12vh, 112px);
+        margin: 0;
+      }
+
+      .photo-wall {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        overflow: hidden;
+      }
+
+      .polaroid {
+        position: absolute;
+        left: var(--x);
+        top: var(--y);
+        width: var(--card-width);
+        transform: translate(-50%, -50%);
+        animation: polaroidDrift var(--duration) ease-in-out var(--delay)
+          infinite;
+        will-change: translate;
+      }
+
+      .polaroid-card {
+        padding: 9px 9px 34px;
+        border: 1px solid rgba(255, 255, 255, 0.75);
+        border-radius: 3px;
+        background:
+          linear-gradient(145deg, rgba(255, 255, 255, 0.98), #f1eef0 72%),
+          #f8f6f2;
+        box-shadow:
+          0 18px 45px rgba(0, 0, 0, 0.38),
+          0 0 24px rgba(159, 134, 255, 0.12);
+        transform: rotate(var(--tilt));
+        transform-origin: center;
+        transition:
+          transform 0.42s cubic-bezier(0.2, 0.75, 0.25, 1),
+          box-shadow 0.42s ease;
+      }
+
+      .polaroid-image {
+        position: relative;
+        display: block;
+        width: 100%;
+        aspect-ratio: 0.96;
+        overflow: hidden;
+        background: linear-gradient(135deg, var(--tone-a), var(--tone-b));
+      }
+
+      .polaroid-image img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+      }
+
+      .polaroid-card figcaption {
+        padding-top: 11px;
+        color: #665c68;
+        font-family: "KaiTi", "STKaiti", "楷体", cursive;
+        font-size: clamp(10px, 1.15vw, 14px);
+        letter-spacing: 0.08em;
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      .polaroid:hover,
+      .polaroid:focus-within {
+        z-index: 100 !important;
+        animation-play-state: paused;
+      }
+
+      .polaroid:hover .polaroid-card,
+      .polaroid:focus-within .polaroid-card {
+        transform: rotate(0deg) scale(1.16);
+        box-shadow:
+          0 28px 65px rgba(0, 0, 0, 0.55),
+          0 0 34px rgba(171, 137, 255, 0.3);
+      }
+
+      .polaroid:hover .polaroid-image img,
+      .polaroid:focus-within .polaroid-image img {
+        transform: scale(1.04);
+      }
+
+      @keyframes polaroidDrift {
+        0%,
+        100% {
+          translate: 0 0;
+        }
+        50% {
+          translate: 0 -12px;
+        }
       }
 
       .page-actions {
@@ -503,28 +584,21 @@
         .page-subtitle {
           margin-bottom: 24px;
         }
-        .photo-wall {
-          gap: 10px;
+        .polaroid-card {
+          padding: 6px 6px 27px;
         }
-        .photo-frame {
-          padding: 7px 7px 12px;
-          border-radius: 12px;
-        }
-        .photo-frame img {
-          height: clamp(150px, 28vh, 250px);
-          border-radius: 8px;
-        }
-        .photo-frame figcaption {
-          font-size: 11px;
-          letter-spacing: 0.04em;
+        .polaroid-card figcaption {
+          padding-top: 8px;
         }
       }
 
       @media (prefers-reduced-motion: reduce) {
         .pages,
-        .photo-frame,
+        .polaroid,
+        .polaroid-card,
         .page-action-btn {
           transition: none;
+          animation: none;
         }
       }
 
@@ -715,11 +789,11 @@
         <main class="stage">
           <p class="hint">MAKE A WISH</p>
 
-          <!-- 由 1500+ 发光粒子绘制的 3D 蛋糕 -->
+          <!-- 由 2000+ 发光粒子组成的星空极光蛋糕 -->
           <div class="cake-wrap" id="cakeWrap">
             <canvas
               id="cakeCanvas"
-              aria-label="由发光粒子组成的生日蛋糕"
+              aria-label="由极光粒子组成的立体生日蛋糕"
             ></canvas>
           </div>
 
@@ -755,32 +829,11 @@
       <section class="page gallery-page" aria-labelledby="galleryTitle">
         <h2 class="page-heading" id="galleryTitle">我们的回忆</h2>
         <p class="page-subtitle">把闪闪发光的瞬间，好好珍藏</p>
-        <div class="photo-wall">
-          <figure class="photo-frame">
-            <img
-              src="微信图片_20261213211818_22994_18.jpg"
-              alt="回忆照片一"
-              data-placeholder="照片一"
-            />
-            <figcaption>相遇的那一天</figcaption>
-          </figure>
-          <figure class="photo-frame">
-            <img
-              src="微信图片_20261213211824_22998_18.jpg"
-              alt="回忆照片二"
-              data-placeholder="照片二"
-            />
-            <figcaption>一起度过的时光</figcaption>
-          </figure>
-          <figure class="photo-frame">
-            <img
-              src="微信图片_20261213211827_22999_18.jpg"
-              alt="回忆照片三"
-              data-placeholder="照片三"
-            />
-            <figcaption>未来还有更多故事</figcaption>
-          </figure>
-        </div>
+        <div
+          class="photo-wall"
+          id="photoWall"
+          aria-label="十五张宝丽来回忆照片"
+        ></div>
       </section>
 
       <section class="page interaction-page" aria-label="生日祝福信件">
@@ -843,32 +896,111 @@
       if (captionEl) captionEl.textContent = CARD_CAPTION;
       document.title = "Happy Birthday, " + FRIEND_NAME;
 
-      // Replace these files with the three photos, or keep the built-in placeholders.
-      document.querySelectorAll(".photo-frame img").forEach((image, index) => {
-        image.addEventListener("error", function showPhotoPlaceholder() {
-          image.removeEventListener("error", showPhotoPlaceholder);
-          const label = image.dataset.placeholder || "回忆照片";
-          const colors = [
-            ["%23f9a8d4", "%237dd3fc"],
-            ["%23c4b5fd", "%23fda4af"],
-            ["%23fde68a", "%23a7f3d0"],
-          ][index % 3];
-          const placeholder =
-            "<svg xmlns='http://www.w3.org/2000/svg' width='600' height='800'>" +
-            "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>" +
-            "<stop offset='0' stop-color='" +
-            colors[0] +
-            "'/><stop offset='1' stop-color='" +
-            colors[1] +
-            "'/>" +
-            "</linearGradient></defs><rect width='100%' height='100%' fill='url(%23g)'/>" +
-            "<text x='50%' y='52%' text-anchor='middle' font-size='42' fill='white' font-family='sans-serif'>" +
-            label +
-            "</text></svg>";
-          image.src =
-            "data:image/svg+xml;utf8," + encodeURIComponent(placeholder);
+      const photoWall = document.getElementById("photoWall");
+      const photoTones = [
+        ["#25204a", "#7d6db9"],
+        ["#12364f", "#75bdd1"],
+        ["#513451", "#d596bc"],
+        ["#29263f", "#c5a977"],
+        ["#2b3158", "#8d9ed0"],
+        ["#3c2856", "#b890d8"],
+      ];
+
+      function buildPhotoWall() {
+        const fragment = document.createDocumentFragment();
+
+        for (let index = 0; index < 15; index++) {
+          const card = document.createElement("figure");
+          const cardBody = document.createElement("div");
+          const imageFrame = document.createElement("div");
+          const image = document.createElement("img");
+          const caption = document.createElement("figcaption");
+          const tone = photoTones[index % photoTones.length];
+
+          card.className = "polaroid";
+          card.tabIndex = 0;
+          cardBody.className = "polaroid-card";
+          imageFrame.className = "polaroid-image";
+          imageFrame.style.setProperty("--tone-a", tone[0]);
+          imageFrame.style.setProperty("--tone-b", tone[1]);
+          image.src = "photo-" + (index + 1) + ".jpg";
+          image.alt = "回忆照片 " + (index + 1);
+          image.addEventListener(
+            "error",
+            function showPhotoFallback() {
+              image.remove();
+              imageFrame.setAttribute("role", "img");
+              imageFrame.setAttribute(
+                "aria-label",
+                "回忆照片 " + (index + 1) + " 占位图",
+              );
+            },
+            { once: true },
+          );
+          caption.textContent =
+            "珍藏片刻 · " + String(index + 1).padStart(2, "0");
+
+          imageFrame.appendChild(image);
+          cardBody.append(imageFrame, caption);
+          card.appendChild(cardBody);
+          fragment.appendChild(card);
+        }
+
+        photoWall.appendChild(fragment);
+      }
+
+      function positionPhotoCards() {
+        const cards = Array.from(photoWall.children);
+        const { width, height } = photoWall.getBoundingClientRect();
+        if (!width || !height) return;
+
+        const columns = Math.max(
+          3,
+          Math.min(7, Math.ceil(Math.sqrt((cards.length * width) / height))),
+        );
+        const rows = Math.ceil(cards.length / columns);
+        const topInset = clamp(height * 0.18, 88, 160);
+        const usableHeight = Math.max(100, height - topInset - 28);
+        const cellWidth = width / columns;
+        const cellHeight = usableHeight / rows;
+        const slots = Array.from({ length: cards.length }, (_, index) => index);
+
+        for (let i = slots.length - 1; i > 0; i--) {
+          const swapIndex = Math.floor(Math.random() * (i + 1));
+          [slots[i], slots[swapIndex]] = [slots[swapIndex], slots[i]];
+        }
+
+        cards.forEach((card, index) => {
+          const slot = slots[index];
+          const column = slot % columns;
+          const row = Math.floor(slot / columns);
+          const maxWidth = Math.min(172, cellWidth * 0.86, cellHeight * 0.82);
+          const minWidth = Math.min(maxWidth, Math.max(76, cellWidth * 0.56));
+          const cardWidth = rand(minWidth, maxWidth);
+          const cardHeight = cardWidth + (window.innerWidth <= 700 ? 43 : 54);
+          const rawX =
+            cellWidth * (column + 0.5) +
+            rand(-cellWidth * 0.16, cellWidth * 0.16);
+          const rawY =
+            topInset +
+            cellHeight * (row + 0.5) +
+            rand(-cellHeight * 0.16, cellHeight * 0.16);
+          const x = clamp(rawX, cardWidth / 2 + 8, width - cardWidth / 2 - 8);
+          const y = clamp(
+            rawY,
+            topInset + cardHeight / 2,
+            height - cardHeight / 2 - 8,
+          );
+
+          card.style.setProperty("--x", x + "px");
+          card.style.setProperty("--y", y + "px");
+          card.style.setProperty("--card-width", cardWidth + "px");
+          card.style.setProperty("--tilt", rand(-15, 15) + "deg");
+          card.style.setProperty("--duration", rand(5.5, 9.5) + "s");
+          card.style.setProperty("--delay", -rand(0, 8) + "s");
+          card.style.zIndex = String(1 + Math.floor(Math.random() * 15));
         });
-      });
+      }
 
       /* ---------- FullPage 翻页 ---------- */
       const pagesTrack = document.getElementById("pages");
@@ -967,8 +1099,11 @@
       const rand = (a, b) => a + Math.random() * (b - a);
       const pick = (arr) => arr[(Math.random() * arr.length) | 0];
 
+      buildPhotoWall();
+      positionPhotoCards();
+
       /* =========================================================
-       高密度 3D 粒子蛋糕：汇聚呼吸与许愿爆炸
+       极光粒子蛋糕：三层圆柱、星轨光环与星空球壳
        ========================================================= */
       const cakeCanvas = document.getElementById("cakeCanvas");
       const cakeCtx = cakeCanvas.getContext("2d");
@@ -978,82 +1113,124 @@
       let cakeParticles = [];
       let cakeExploded = false;
 
-      function addCakeParticle(x, y, z, hue) {
+      function addCakeParticle(x, y, z, hue, type, alpha) {
         cakeParticles.push({
           x,
           y,
           z,
           hue,
+          type,
           phase: rand(0, Math.PI * 2),
-          size: rand(0.8, 1.9),
+          size: rand(
+            type === "shell" ? 0.65 : 0.8,
+            type === "flame" ? 1.8 : 1.55,
+          ),
+          baseAlpha: alpha === undefined ? 0.82 : alpha,
           px: 0,
           py: 0,
           vx: 0,
           vy: 0,
           alpha: 1,
+          depth: 0,
         });
       }
 
       function buildCakeParticles() {
         cakeParticles = [];
         const tiers = [
-          { radius: 99, bottom: 22, height: 58, hue: 337 },
-          { radius: 77, bottom: 80, height: 51, hue: 278 },
-          { radius: 56, bottom: 131, height: 45, hue: 202 },
+          { radius: 102, bottom: 14, height: 56, hue: 276 },
+          { radius: 80, bottom: 70, height: 52, hue: 211 },
+          { radius: 58, bottom: 122, height: 48, hue: 310 },
         ];
 
         for (const tier of tiers) {
-          for (let i = 0; i < 370; i++) {
+          for (let i = 0; i < 360; i++) {
             const angle = rand(0, Math.PI * 2);
             const elevation = rand(0, tier.height);
+            const radius = tier.radius + rand(-1.5, 1.5);
             addCakeParticle(
-              Math.cos(angle) * tier.radius,
+              Math.cos(angle) * radius,
               tier.bottom + elevation,
-              Math.sin(angle) * tier.radius * 0.52,
+              Math.sin(angle) * radius * 0.56,
               tier.hue + rand(-19, 19),
+              "cake",
             );
           }
 
-          for (let i = 0; i < 170; i++) {
+          for (let i = 0; i < 130; i++) {
             const angle = rand(0, Math.PI * 2);
             const radius = Math.sqrt(Math.random()) * tier.radius;
             addCakeParticle(
               Math.cos(angle) * radius,
               tier.bottom + tier.height,
-              Math.sin(angle) * radius * 0.52,
+              Math.sin(angle) * radius * 0.56,
               tier.hue + rand(-24, 24),
+              "cake",
+            );
+          }
+
+          for (let i = 0; i < 70; i++) {
+            const angle = (i / 70) * Math.PI * 2 + rand(-0.02, 0.02);
+            addCakeParticle(
+              Math.cos(angle) * (tier.radius + 1),
+              tier.bottom + tier.height,
+              Math.sin(angle) * (tier.radius + 1) * 0.56,
+              pick([tier.hue, 46, 194]) + rand(-8, 8),
+              "rim",
+              0.9,
             );
           }
         }
 
+        for (let i = 0; i < 90; i++) {
+          const angle = rand(0, Math.PI * 2);
+          const radius = rand(2, 3.2);
+          addCakeParticle(
+            Math.cos(angle) * radius,
+            174 + rand(0, 44),
+            Math.sin(angle) * radius,
+            pick([195, 214, 276]) + rand(-10, 10),
+            "candle",
+          );
+        }
+
+        for (let i = 0; i < 50; i++) {
+          const height = Math.random();
+          const flameWidth = (1 - height) * 5.5 + 0.7;
+          addCakeParticle(
+            rand(-flameWidth, flameWidth) + Math.sin(height * 4) * 1.2,
+            218 + height * 26,
+            rand(-flameWidth * 0.55, flameWidth * 0.55),
+            pick([43, 48, 278]) + rand(-6, 6),
+            "flame",
+            0.95,
+          );
+        }
+
         for (let i = 0; i < 180; i++) {
           const angle = rand(0, Math.PI * 2);
-          const radius = Math.sqrt(Math.random()) * 108;
+          const radius = 123 + rand(-2, 2);
           addCakeParticle(
             Math.cos(angle) * radius,
-            15,
-            Math.sin(angle) * radius * 0.3,
-            46 + rand(-16, 16),
+            8 + Math.sin(angle * 2) * 2,
+            Math.sin(angle) * radius * 0.42,
+            pick([198, 218, 278, 46]) + rand(-8, 8),
+            "orbit",
+            0.82,
           );
         }
 
-        for (let i = 0; i < 160; i++) {
-          addCakeParticle(
-            rand(-3, 3),
-            176 + rand(0, 48),
-            rand(-3, 3),
-            pick([202, 278]) + rand(-12, 12),
-          );
-        }
-
-        for (let i = 0; i < 40; i++) {
+        for (let i = 0; i < 240; i++) {
+          const vertical = rand(-1, 1);
           const angle = rand(0, Math.PI * 2);
-          const radius = rand(0, 5);
+          const ringRadius = Math.sqrt(1 - vertical * vertical);
           addCakeParticle(
-            Math.cos(angle) * radius,
-            226 + rand(0, 10),
-            Math.sin(angle) * radius,
-            43 + rand(-12, 12),
+            Math.cos(angle) * ringRadius * 150,
+            118 + vertical * 138,
+            Math.sin(angle) * ringRadius * 112,
+            pick([202, 224, 270, 286]) + rand(-8, 8),
+            "shell",
+            rand(0.13, 0.3),
           );
         }
 
@@ -1068,7 +1245,7 @@
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         cakeW = bounds.width;
         cakeH = bounds.height;
-        cakeScale = Math.min(cakeW / 320, cakeH / 300, 1.35);
+        cakeScale = Math.min(cakeW / 340, cakeH / 360, 1.35);
         cakeCanvas.width = Math.round(cakeW * dpr);
         cakeCanvas.height = Math.round(cakeH * dpr);
         cakeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1078,7 +1255,7 @@
       function burstCakeParticles() {
         cakeExploded = true;
         const centerX = cakeW / 2;
-        const centerY = cakeH * 0.52;
+        const centerY = cakeH * 0.54;
         for (const particle of cakeParticles) {
           const dx = particle.px - centerX;
           const dy = particle.py - centerY;
@@ -1093,9 +1270,10 @@
         cakeCtx.clearRect(0, 0, cakeW, cakeH);
         cakeCtx.globalCompositeOperation = "lighter";
 
-        const rotation = time * 0.00012;
+        const rotation = time * 0.00011;
         const cosine = Math.cos(rotation);
         const sine = Math.sin(rotation);
+        const renderQueue = [];
 
         for (const particle of cakeParticles) {
           if (cakeExploded) {
@@ -1105,37 +1283,78 @@
             particle.px += particle.vx;
             particle.py += particle.vy;
             particle.alpha -= 0.0016;
+            renderQueue.push(particle);
           } else {
-            const rotatedX = particle.x * cosine + particle.z * sine;
-            const rotatedZ = particle.z * cosine - particle.x * sine;
-            const breathe = Math.sin(time * 0.0017 + particle.phase);
-            const perspective = 700 / (700 + rotatedZ);
+            const orbitSpin = particle.type === "orbit" ? time * 0.00022 : 0;
+            const orbitCosine = Math.cos(orbitSpin);
+            const orbitSine = Math.sin(orbitSpin);
+            const worldX = particle.x * orbitCosine - particle.z * orbitSine;
+            const worldZ = particle.z * orbitCosine + particle.x * orbitSine;
+            const rotatedX = worldX * cosine + worldZ * sine;
+            const rotatedZ = worldZ * cosine - worldX * sine;
+            const breathe = Math.sin(time * 0.0013 + particle.phase);
+            const perspective = 760 / (760 + rotatedZ);
             const targetX = cakeW / 2 + rotatedX * cakeScale * perspective;
+            const flameFlicker =
+              particle.type === "flame"
+                ? Math.sin(time * 0.005 + particle.phase) * 1.2
+                : 0;
             const targetY =
               cakeH * 0.68 -
-              (particle.y + breathe * 1.15) * cakeScale -
-              rotatedZ * 0.31 * cakeScale;
+              (particle.y + breathe * 0.7) * cakeScale -
+              rotatedZ * 0.36 * cakeScale;
             particle.vx += (targetX - particle.px) * 0.018;
             particle.vy += (targetY - particle.py) * 0.018;
             particle.vx *= 0.86;
             particle.vy *= 0.86;
-            particle.px += particle.vx;
+            particle.px += particle.vx + flameFlicker * cakeScale;
             particle.py += particle.vy;
-            particle.alpha = 0.62 + (breathe + 1) * 0.19;
+            particle.alpha =
+              particle.baseAlpha *
+              (particle.type === "shell"
+                ? 0.55 + (breathe + 1) * 0.3
+                : 0.72 + (breathe + 1) * 0.14);
+            particle.depth = rotatedZ;
+            particle.perspective = perspective;
+            renderQueue.push(particle);
           }
+        }
 
+        if (!cakeExploded) {
+          renderQueue.sort((a, b) => a.depth - b.depth);
+        }
+
+        for (const particle of renderQueue) {
           if (particle.alpha <= 0) continue;
           const alpha = clamp(particle.alpha, 0, 1);
-          const radius = particle.size * cakeScale;
-          const color = "hsla(" + particle.hue + ", 100%, 72%, " + alpha + ")";
+          const radius =
+            particle.size * cakeScale * (particle.perspective || 1);
+          const hue =
+            particle.hue + Math.sin(time * 0.00022 + particle.phase) * 4;
+          const color =
+            "hsla(" +
+            hue +
+            ", 94%, " +
+            (particle.type === "shell" ? "78%" : "72%") +
+            ", " +
+            alpha +
+            ")";
           cakeCtx.beginPath();
           cakeCtx.fillStyle = color;
           cakeCtx.shadowColor = color;
-          cakeCtx.shadowBlur = cakeExploded ? 9 : 7;
+          cakeCtx.shadowBlur = cakeExploded
+            ? 9
+            : particle.type === "flame"
+              ? 15
+              : particle.type === "orbit"
+                ? 11
+                : particle.type === "shell"
+                  ? 4
+                  : 8;
           cakeCtx.arc(
             particle.px,
             particle.py,
-            radius * (0.8 + alpha * 0.3),
+            radius * (0.75 + alpha * 0.35),
             0,
             Math.PI * 2,
           );
@@ -1422,6 +1641,7 @@
         resizeStars();
         resizeFx();
         resizeCake();
+        positionPhotoCards();
       }
 
       window.addEventListener("resize", onResize);
