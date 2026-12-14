@@ -38,12 +38,11 @@
           "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
           sans-serif;
         color: #fff;
-        /* 深紫到深蓝的径向氛围渐变 */
         background:
-          radial-gradient(ellipse at 50% 18%, #4a1b7a 0%, transparent 42%),
-          radial-gradient(ellipse at 80% 80%, #0d1b5c 0%, transparent 50%),
-          radial-gradient(ellipse at 15% 90%, #2a0a4a 0%, transparent 46%),
-          radial-gradient(circle at 50% 50%, #1c0b40 0%, var(--navy) 70%);
+          radial-gradient(ellipse at 50% 18%, #11132d 0%, transparent 42%),
+          radial-gradient(ellipse at 80% 80%, #080d20 0%, transparent 50%),
+          radial-gradient(ellipse at 15% 90%, #100b20 0%, transparent 46%),
+          radial-gradient(circle at 50% 50%, #080914 0%, #02030a 75%);
         min-height: 100dvh;
         overflow: hidden;
       }
@@ -85,12 +84,12 @@
         position: relative;
         z-index: 4;
         min-height: 100dvh;
+        height: 100dvh;
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
-        padding: 24px 16px 40px;
-        gap: 36px;
+        justify-content: space-between;
+        padding: clamp(28px, 7vh, 68px) 16px clamp(42px, 10vh, 92px);
         transition:
           transform 0.9s ease,
           opacity 0.9s ease;
@@ -117,6 +116,13 @@
 
       .page-home {
         isolation: isolate;
+        background:
+          radial-gradient(
+            ellipse at 50% 52%,
+            rgba(15, 17, 38, 0.42),
+            transparent 58%
+          ),
+          linear-gradient(180deg, rgba(2, 3, 10, 0.2), rgba(2, 3, 10, 0.76));
       }
 
       .gallery-page,
@@ -271,16 +277,23 @@
 
       /* Canvas particle cake */
       .cake-wrap {
-        position: relative;
-        width: min(320px, 80vw);
-        height: 300px;
-        filter: drop-shadow(0 26px 18px rgba(8, 0, 20, 0.48));
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
       }
 
       #cakeCanvas {
         display: block;
         width: 100%;
         height: 100%;
+      }
+
+      .hint,
+      .wish-btn {
+        position: relative;
+        z-index: 2;
       }
 
       /* =========================================
@@ -474,9 +487,6 @@
 
       /* 手机端再压缩一点蛋糕尺寸 */
       @media (max-width: 480px) {
-        .cake-wrap {
-          height: 280px;
-        }
         .wish-btn {
           font-size: 15px;
           padding: 13px 28px;
@@ -539,8 +549,9 @@
 
       .sticky-note {
         position: relative;
-        width: min(390px, 84vw);
-        height: 190px;
+        width: min(550px, 90vw);
+        height: min(300px, 42vh);
+        min-height: 240px;
         perspective: 1100px;
         cursor: pointer;
         outline: none;
@@ -560,7 +571,8 @@
       }
 
       .sticky-note.is-open {
-        height: min(380px, 54vh);
+        height: min(540px, 72vh);
+        min-height: min(420px, 72vh);
         transform: rotate(0deg);
       }
 
@@ -613,7 +625,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 34px 30px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 44px 48px;
         color: #59421f;
         opacity: 0;
         transition: opacity 0.4s 0.35s ease;
@@ -621,8 +635,8 @@
 
       .note-inside p {
         font-family: "KaiTi", "STKaiti", "楷体", "Segoe Print", cursive;
-        font-size: clamp(18px, 4vw, 23px);
-        line-height: 2;
+        font-size: clamp(18px, 2.5vw, 22px);
+        line-height: 1.85;
         letter-spacing: 0.08em;
       }
 
@@ -657,6 +671,7 @@
       .sticky-note.is-open .note-cover {
         height: 50%;
         transform: rotateX(-180deg);
+        pointer-events: none;
       }
 
       .sticky-note.is-open .note-inside {
@@ -668,16 +683,13 @@
       }
 
       @media (max-width: 480px) {
-        .cake-wrap {
-          height: 280px;
-        }
-
         .sticky-note.is-open {
-          height: min(360px, 52vh);
+          height: min(540px, 72vh);
+          min-height: min(420px, 72vh);
         }
 
         .note-inside {
-          padding: 26px 22px;
+          padding: 32px 28px;
         }
       }
 
@@ -721,7 +733,7 @@
     -->
           <h1 class="neon-title">
             Happy Birthday!
-            <small id="friendName">小月亮</small>
+            <small id="friendName">瓜瓜</small>
           </h1>
 
           <!-- 毛玻璃相册卡片 -->
@@ -745,15 +757,27 @@
         <p class="page-subtitle">把闪闪发光的瞬间，好好珍藏</p>
         <div class="photo-wall">
           <figure class="photo-frame">
-            <img src="photo-1.jpg" alt="回忆照片一" data-placeholder="照片一" />
+            <img
+              src="微信图片_20261213211818_22994_18.jpg"
+              alt="回忆照片一"
+              data-placeholder="照片一"
+            />
             <figcaption>相遇的那一天</figcaption>
           </figure>
           <figure class="photo-frame">
-            <img src="photo-2.jpg" alt="回忆照片二" data-placeholder="照片二" />
+            <img
+              src="微信图片_20261213211824_22998_18.jpg"
+              alt="回忆照片二"
+              data-placeholder="照片二"
+            />
             <figcaption>一起度过的时光</figcaption>
           </figure>
           <figure class="photo-frame">
-            <img src="photo-3.jpg" alt="回忆照片三" data-placeholder="照片三" />
+            <img
+              src="微信图片_20261213211827_22999_18.jpg"
+              alt="回忆照片三"
+              data-placeholder="照片三"
+            />
             <figcaption>未来还有更多故事</figcaption>
           </figure>
         </div>
@@ -772,7 +796,10 @@
         >
           <div class="note-paper">
             <div class="note-inside" id="noteMessage" aria-hidden="true">
-              <p>（在这里写你想对她说的话）</p>
+              <p>
+                to:瓜瓜
+                生日快乐呀，总感觉给你买点礼物不够惊喜的所以我就让马川做了这个代码送给你。希望你可以喜欢。这么看来的话我大学健身还是个挺正确的选择嘛，之前只和你认识，现在已经这么好了。一开始的时候我就很喜欢你特别关照我耐心陪我练习回家了也指导我而且现在也是我做什么事都很支持我。我有的时候不想说话你也很理解我，给我私人空间。你还经常给我买东西，很幸运遇到了你。希望你可以每天开心并且找到真心待你的人。但是以后要支棱起来啊不要再讨好型人格了。好了不煽情了我们还有好几年以后毕业了也常联系希望你这次生日过的顺利
+              </p>
             </div>
             <div class="note-cover" aria-hidden="true">
               <span>给你的一封信</span>
@@ -795,8 +822,8 @@
           本地照片示例： "photo.jpg"（和本 html 放一起）
        3) 卡片底部文案 →  改 CARD_CAPTION
        ========================================================= */
-      const FRIEND_NAME = "小月亮"; // ★ 改名字：就改这一行
-      const PHOTO_URL = "photo.jpg"; // ★ 换照片：把同文件夹的照片改成这个名字，或把这里改成图片链接
+      const FRIEND_NAME = "瓜瓜"; // ★ 改名字：就改这一行
+      const PHOTO_URL = "微信图片_20261213211822_22997_18.jpg"; // ★ 换照片：把同文件夹的照片改成这个名字，或把这里改成图片链接
       const CARD_CAPTION = "愿你被世界温柔以待";
 
       // 把配置写进页面（这样 HTML 和 JS 只需维护一处）
@@ -850,6 +877,7 @@
       let pageAnimating = false;
       let pageAnimationTimer;
       let touchStartY = null;
+      let touchStartedInScrollableNote = false;
 
       function updatePagePosition() {
         pagesTrack.style.transform =
@@ -874,6 +902,20 @@
         "wheel",
         function (event) {
           if (event.ctrlKey) return;
+          const noteContent =
+            event.target instanceof Element
+              ? event.target.closest(".note-inside")
+              : null;
+          if (
+            noteContent &&
+            noteContent.scrollHeight > noteContent.clientHeight &&
+            ((event.deltaY < 0 && noteContent.scrollTop > 0) ||
+              (event.deltaY > 0 &&
+                noteContent.scrollTop + noteContent.clientHeight <
+                  noteContent.scrollHeight))
+          ) {
+            return;
+          }
           event.preventDefault();
           if (Math.abs(event.deltaY) < 20) return;
           goToPage(currentPage + Math.sign(event.deltaY));
@@ -885,6 +927,12 @@
         "touchstart",
         function (event) {
           touchStartY = event.touches[0].clientY;
+          const target = event.target;
+          const noteContent =
+            target instanceof Element ? target.closest(".note-inside") : null;
+          touchStartedInScrollableNote = Boolean(
+            noteContent && noteContent.scrollHeight > noteContent.clientHeight,
+          );
         },
         { passive: true },
       );
@@ -895,6 +943,10 @@
           if (touchStartY === null) return;
           const swipeDistance = touchStartY - event.changedTouches[0].clientY;
           touchStartY = null;
+          if (touchStartedInScrollableNote) {
+            touchStartedInScrollableNote = false;
+            return;
+          }
           if (Math.abs(swipeDistance) > 50) {
             goToPage(currentPage + Math.sign(swipeDistance));
           }
@@ -946,12 +998,12 @@
         cakeParticles = [];
         const tiers = [
           { radius: 99, bottom: 22, height: 58, hue: 337 },
-          { radius: 77, bottom: 80, height: 51, hue: 43 },
+          { radius: 77, bottom: 80, height: 51, hue: 278 },
           { radius: 56, bottom: 131, height: 45, hue: 202 },
         ];
 
         for (const tier of tiers) {
-          for (let i = 0; i < 330; i++) {
+          for (let i = 0; i < 370; i++) {
             const angle = rand(0, Math.PI * 2);
             const elevation = rand(0, tier.height);
             addCakeParticle(
@@ -962,7 +1014,7 @@
             );
           }
 
-          for (let i = 0; i < 150; i++) {
+          for (let i = 0; i < 170; i++) {
             const angle = rand(0, Math.PI * 2);
             const radius = Math.sqrt(Math.random()) * tier.radius;
             addCakeParticle(
@@ -974,7 +1026,7 @@
           }
         }
 
-        for (let i = 0; i < 210; i++) {
+        for (let i = 0; i < 180; i++) {
           const angle = rand(0, Math.PI * 2);
           const radius = Math.sqrt(Math.random()) * 108;
           addCakeParticle(
@@ -985,24 +1037,29 @@
           );
         }
 
-        for (let candle = 0; candle < 5; candle++) {
-          const candleX = (candle - 2) * 20;
-          const candleZ = (candle % 2 === 0 ? 1 : -1) * 5;
-          for (let i = 0; i < 30; i++) {
-            addCakeParticle(
-              candleX + rand(-2.2, 2.2),
-              176 + rand(0, 42),
-              candleZ + rand(-2, 2),
-              [202, 337, 43, 278, 190][candle] + rand(-12, 12),
-            );
-          }
+        for (let i = 0; i < 160; i++) {
+          addCakeParticle(
+            rand(-3, 3),
+            176 + rand(0, 48),
+            rand(-3, 3),
+            pick([202, 278]) + rand(-12, 12),
+          );
+        }
+
+        for (let i = 0; i < 40; i++) {
+          const angle = rand(0, Math.PI * 2);
+          const radius = rand(0, 5);
+          addCakeParticle(
+            Math.cos(angle) * radius,
+            226 + rand(0, 10),
+            Math.sin(angle) * radius,
+            43 + rand(-12, 12),
+          );
         }
 
         for (const particle of cakeParticles) {
-          particle.px = cakeW / 2 + particle.x * cakeScale;
-          particle.py = cakeH * 0.86 - particle.y * cakeScale;
-          particle.px += rand(-36, 36) * cakeScale;
-          particle.py += rand(-36, 36) * cakeScale;
+          particle.px = rand(0, cakeW);
+          particle.py = rand(0, cakeH);
         }
       }
 
@@ -1011,7 +1068,7 @@
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         cakeW = bounds.width;
         cakeH = bounds.height;
-        cakeScale = Math.min(cakeW / 320, cakeH / 300);
+        cakeScale = Math.min(cakeW / 320, cakeH / 300, 1.35);
         cakeCanvas.width = Math.round(cakeW * dpr);
         cakeCanvas.height = Math.round(cakeH * dpr);
         cakeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1036,7 +1093,7 @@
         cakeCtx.clearRect(0, 0, cakeW, cakeH);
         cakeCtx.globalCompositeOperation = "lighter";
 
-        const rotation = Math.sin(time * 0.00022) * 0.1;
+        const rotation = time * 0.00012;
         const cosine = Math.cos(rotation);
         const sine = Math.sin(rotation);
 
@@ -1052,9 +1109,10 @@
             const rotatedX = particle.x * cosine + particle.z * sine;
             const rotatedZ = particle.z * cosine - particle.x * sine;
             const breathe = Math.sin(time * 0.0017 + particle.phase);
-            const targetX = cakeW / 2 + rotatedX * cakeScale;
+            const perspective = 700 / (700 + rotatedZ);
+            const targetX = cakeW / 2 + rotatedX * cakeScale * perspective;
             const targetY =
-              cakeH * 0.86 -
+              cakeH * 0.68 -
               (particle.y + breathe * 1.15) * cakeScale -
               rotatedZ * 0.31 * cakeScale;
             particle.vx += (targetX - particle.px) * 0.018;
