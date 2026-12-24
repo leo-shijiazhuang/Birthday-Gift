@@ -151,6 +151,62 @@
         opacity: 0.72;
         pointer-events: none;
       }
+      .music-toggle {
+        position: fixed;
+        z-index: 4;
+        top: max(12px, env(safe-area-inset-top));
+        right: max(14px, env(safe-area-inset-right));
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        padding: 0;
+        border: 1px solid rgba(241, 217, 200, 0.35);
+        border-radius: 50%;
+        color: #f1d9c8;
+        background: rgba(10, 17, 38, 0.32);
+        box-shadow: 0 0 14px rgba(228, 190, 207, 0.14);
+        -webkit-backdrop-filter: blur(7px);
+        backdrop-filter: blur(7px);
+        cursor: pointer;
+        touch-action: manipulation;
+        transition:
+          background 180ms ease,
+          box-shadow 180ms ease,
+          transform 180ms ease;
+      }
+      .music-toggle:hover,
+      .music-toggle.is-playing {
+        background: rgba(229, 204, 215, 0.12);
+        box-shadow: 0 0 18px rgba(228, 190, 207, 0.24);
+      }
+      .music-toggle:active {
+        transform: scale(0.94);
+      }
+      .music-toggle:focus-visible {
+        outline: 2px solid rgba(244, 221, 213, 0.8);
+        outline-offset: 3px;
+      }
+      .music-toggle svg {
+        display: none;
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.7;
+        filter: drop-shadow(0 0 4px rgba(243, 218, 193, 0.56));
+      }
+      .music-toggle .icon-muted {
+        display: block;
+      }
+      .music-toggle.is-playing .icon-muted {
+        display: none;
+      }
+      .music-toggle.is-playing .icon-playing {
+        display: block;
+      }
       .code-note {
         position: fixed;
         z-index: 2;
@@ -282,6 +338,12 @@
         transition-delay: 1.96s;
       }
       @media (max-width: 767px), (pointer: coarse) and (max-width: 1024px) {
+        .music-toggle {
+          top: max(8px, env(safe-area-inset-top));
+          right: max(8px, env(safe-area-inset-right));
+          width: 40px;
+          height: 40px;
+        }
         .code-note {
           top: max(8px, env(safe-area-inset-top));
           left: max(8px, env(safe-area-inset-left));
@@ -404,6 +466,23 @@
     <canvas id="flightTrail"></canvas>
     <div class="title">Merry Christmas</div>
     <div class="hint">点击树上的星星，收集圣诞回忆 · 点击树体开启祝福</div>
+    <button
+      class="music-toggle"
+      id="musicToggle"
+      type="button"
+      title="播放背景音乐"
+      aria-label="播放背景音乐"
+      aria-pressed="false"
+    >
+      <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9H4z" />
+        <path d="m17 9 4 6m0-6-4 6" />
+      </svg>
+      <svg class="icon-playing" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9H4z" />
+        <path d="M16 9a4 4 0 0 1 0 6m2.5-8.5a8 8 0 0 1 0 11" />
+      </svg>
+    </button>
     <!-- 星空上的代码装饰与贺卡祝福，不铺底色也不参与指针交互。 -->
     <aside class="code-note" aria-hidden="true">
       <pre><span class="code-line">// Christmas Eve</span><span class="code-line">const tree = new Pine();</span><span class="code-line">const light = gift.open();</span><span class="code-line">await light.spiral();</span><span class="code-line">const dust = light.scatter();</span><span class="code-line">await dust.gather();</span><span class="code-line">tree.formFrom(dust);</span><span class="code-line">await dust.trace(ribbon);</span><span class="code-line">tree.tip = heart(dust);</span><span class="code-line">write("Merry Christmas");</span></pre>
@@ -439,8 +518,74 @@
         <div class="photo-fallback" id="photoFallback">Merry Christmas</div>
       </article>
     </div>
+    <!-- 背景音乐只在用户首次操作后播放，以符合手机浏览器的自动播放限制。 -->
+    <audio id="bgm" loop preload="auto">
+      <source src="bgm.mp4" type="audio/mp4" />
+    </audio>
     <script type="module">
       import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
+
+      const bgm = document.querySelector("#bgm"),
+        musicToggle = document.querySelector("#musicToggle");
+      let isBgmStarting = false,
+        musicGestureHandled = false;
+      bgm.volume = 0.5;
+
+      function updateMusicToggle() {
+        const isPlaying = !bgm.paused;
+        musicToggle.classList.toggle("is-playing", isPlaying);
+        musicToggle.setAttribute("aria-pressed", String(isPlaying));
+        const label = isPlaying ? "暂停背景音乐" : "播放背景音乐";
+        musicToggle.setAttribute("aria-label", label);
+        musicToggle.title = label;
+      }
+
+      async function playBackgroundMusic() {
+        if (isBgmStarting || !bgm.paused) return;
+        isBgmStarting = true;
+        bgm.volume = 0.5;
+        try {
+          await bgm.play();
+        } catch {
+          // 自动播放策略或格式不支持时保持静默，动画与交互不受影响。
+        } finally {
+          isBgmStarting = false;
+          updateMusicToggle();
+        }
+      }
+
+      function startMusicOnFirstGesture(event) {
+        if (musicGestureHandled) return;
+        musicGestureHandled = true;
+        if (event.target && musicToggle.contains(event.target)) return;
+        void playBackgroundMusic();
+      }
+
+      document.addEventListener("pointerdown", startMusicOnFirstGesture, {
+        capture: true,
+        once: true,
+      });
+      document.addEventListener("touchstart", startMusicOnFirstGesture, {
+        capture: true,
+        once: true,
+        passive: true,
+      });
+      document.addEventListener("keydown", startMusicOnFirstGesture, {
+        capture: true,
+        once: true,
+      });
+      musicToggle.addEventListener("click", () => {
+        if (bgm.paused) {
+          void playBackgroundMusic();
+        } else {
+          bgm.pause();
+          updateMusicToggle();
+        }
+      });
+      bgm.addEventListener("play", updateMusicToggle);
+      bgm.addEventListener("pause", updateMusicToggle);
+      bgm.addEventListener("error", updateMusicToggle);
+      updateMusicToggle();
 
       // 按触控/视口和核心数选择非核心特效质量，树体粒子密度保持不变。
       const hasTouch = navigator.maxTouchPoints > 0 || "ontouchstart" in window,
