@@ -585,6 +585,10 @@
       bgm.addEventListener("play", updateMusicToggle);
       bgm.addEventListener("pause", updateMusicToggle);
       bgm.addEventListener("error", updateMusicToggle);
+      bgm.addEventListener("ended", () => {
+        bgm.currentTime = 0;
+        void playBackgroundMusic();
+      });
       updateMusicToggle();
 
       // 按触控/视口和核心数选择非核心特效质量，树体粒子密度保持不变。
