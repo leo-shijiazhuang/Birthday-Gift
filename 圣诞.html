@@ -550,14 +550,15 @@
       </article>
     </div>
     <!-- 背景音乐只在用户首次操作后播放，以符合手机浏览器的自动播放限制。 -->
-    <audio id="bgm" loop preload="auto">
-      <source src="bgm.mp4" type="audio/mp4" />
-    </audio>
+    <audio id="bgm" loop preload="auto"></audio>
     <script type="module">
       import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
 
       const bgm = document.querySelector("#bgm"),
         musicToggle = document.querySelector("#musicToggle");
+      const bgmUrl = new URL("bgm.mp4", document.baseURI);
+      bgmUrl.searchParams.set("v", Date.now().toString());
+      bgm.src = bgmUrl.href;
       let isBgmStarting = false,
         musicGestureHandled = false;
       bgm.volume = 0.5;
