@@ -124,32 +124,52 @@
       .title {
         position: fixed;
         z-index: 2;
-        bottom: max(28px, 6vh);
+        bottom: max(44px, calc(6vh + 10px));
         left: 0;
         width: 100%;
         text-align: center;
-        color: #f6e9e8;
-        font-size: clamp(25px, 5vw, 46px);
-        font-weight: 600;
-        letter-spacing: 0.13em;
+        color: #ead3d4;
+        background: linear-gradient(
+          100deg,
+          #ead8c4 8%,
+          #e6b8c8 52%,
+          #f0dfe0 92%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-family:
+          "Segoe Script", "Brush Script MT", "URW Chancery L", "Apple Chancery",
+          "Georgia", cursive;
+        font-size: clamp(32px, 5.2vw, 54px);
+        font-style: italic;
+        font-weight: 400;
+        letter-spacing: 0.045em;
         text-shadow:
-          0 0 8px #fff,
-          0 0 22px #d9b5c4,
-          0 0 42px #8f769f;
+          0 0 9px rgba(239, 212, 218, 0.28),
+          0 0 24px rgba(210, 158, 185, 0.16);
         pointer-events: none;
       }
       .hint {
         position: fixed;
         z-index: 2;
-        bottom: 15px;
+        bottom: 13px;
         left: 0;
         width: 100%;
         text-align: center;
-        color: #d4c6dd;
-        font-size: 12px;
-        letter-spacing: 0.12em;
-        opacity: 0.72;
+        color: rgba(236, 211, 218, 0.72);
+        font-size: 11px;
+        font-weight: 400;
+        line-height: 1.35;
+        letter-spacing: 0.16em;
         pointer-events: none;
+      }
+      .hint-en {
+        margin-left: 0.7em;
+        color: rgba(234, 218, 220, 0.62);
+        font-size: 0.68em;
+        letter-spacing: 0.15em;
+        white-space: nowrap;
       }
       .music-toggle {
         position: fixed;
@@ -378,19 +398,23 @@
           white-space: normal;
         }
         .title {
-          bottom: calc(22px + env(safe-area-inset-bottom));
-          font-size: clamp(17px, 4.8vw, 22px);
-          letter-spacing: 0.1em;
+          bottom: calc(32px + env(safe-area-inset-bottom));
+          font-size: clamp(21px, 6vw, 28px);
+          letter-spacing: 0.035em;
           text-shadow:
-            0 0 6px #fff,
-            0 0 14px #d9b5c4,
-            0 0 26px #8f769f;
+            0 0 7px rgba(239, 212, 218, 0.24),
+            0 0 18px rgba(210, 158, 185, 0.14);
         }
         .hint {
-          bottom: calc(6px + env(safe-area-inset-bottom));
+          bottom: calc(7px + env(safe-area-inset-bottom));
           padding: 0 8px;
-          font-size: clamp(8px, 2.2vw, 10px);
-          letter-spacing: 0.04em;
+          font-size: clamp(8px, 2.3vw, 9.5px);
+          letter-spacing: 0.1em;
+        }
+        .hint-en {
+          margin-left: 0.5em;
+          font-size: 0.64em;
+          letter-spacing: 0.1em;
         }
       }
       .photo-overlay {
@@ -465,7 +489,10 @@
     <canvas id="vortexTrail"></canvas>
     <canvas id="flightTrail"></canvas>
     <div class="title">Merry Christmas</div>
-    <div class="hint">点击树上的星星，收集圣诞回忆 · 点击树体开启祝福</div>
+    <div class="hint">
+      <span>触星拾忆，树影藏愿。</span>
+      <span class="hint-en">TOUCH A STAR · OPEN THE WISH</span>
+    </div>
     <button
       class="music-toggle"
       id="musicToggle"
@@ -492,9 +519,13 @@
       <p class="greeting-to reveal-item">TO: 亲爱的你</p>
       <p class="greeting-note">
         <span class="greeting-line reveal-item">圣诞快乐！</span>
-        <span class="greeting-line reveal-item">在无法预料的未来里，</span>
-        <span class="greeting-line reveal-item">我们平安就好。</span>
-        <span class="greeting-line reveal-item">祝眉目舒展，顺问冬安。</span>
+        <span class="greeting-line reveal-item">把一颗心藏在树里，</span>
+        <span class="greeting-line reveal-item"
+          >愿冬夜漫长，你始终被温柔照亮。</span
+        >
+        <span class="greeting-line reveal-item"
+          >愿来年有光、有暖、有惊喜。</span
+        >
       </p>
     </section>
     <!-- 粒子文字页的无字复位图标，固定在右下方并避开中央文字。 -->
@@ -706,9 +737,9 @@
         c.width = c.height = 64;
         const g = c.getContext("2d"),
           grad = g.createRadialGradient(32, 32, 1, 32, 32, 32);
-        grad.addColorStop(0, "rgba(255,255,255,1)");
-        grad.addColorStop(0.18, "rgba(255,255,255,.9)");
-        grad.addColorStop(0.48, "rgba(255,255,255,.28)");
+        grad.addColorStop(0, "rgba(255,238,242,.84)");
+        grad.addColorStop(0.18, "rgba(255,232,238,.7)");
+        grad.addColorStop(0.48, "rgba(255,224,234,.18)");
         grad.addColorStop(1, "rgba(255,255,255,0)");
         g.fillStyle = grad;
         g.fillRect(0, 0, 64, 64);
@@ -719,7 +750,7 @@
         size: 0.09,
         map: glow,
         transparent: true,
-        opacity: reduceEffects ? 0.78 : 0.84,
+        opacity: reduceEffects ? 0.68 : 0.74,
         vertexColors: true,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
@@ -865,10 +896,10 @@
         phases = new Float32Array(COUNT);
       const palette = [
         new THREE.Color("#c9aeb7"),
-        new THREE.Color("#e8c8cf"),
-        new THREE.Color("#ead7b8"),
+        new THREE.Color("#e3c0ca"),
+        new THREE.Color("#ddc9aa"),
         new THREE.Color("#d9aebd"),
-        new THREE.Color("#fff0e8"),
+        new THREE.Color("#f0ddd9"),
       ];
       for (let i = 0; i < COUNT; i++) {
         // 三层错叠枝冠：每层独立收尖，边缘随机起伏以保留松针的蓬松感。
@@ -911,9 +942,9 @@
                 ? 0
                 : roll < 0.54
                   ? 1
-                  : roll < 0.74
+                  : roll < 0.7
                     ? 2
-                    : roll < 0.91
+                    : roll < 0.95
                       ? 3
                       : 4
             ];
@@ -1020,7 +1051,7 @@
         heartOutlineCount = 120,
         heartPositions = new Float32Array(heartPointCount * 3),
         heartColors = new Float32Array(heartPointCount * 3),
-        heartPalette = ["#e6b8c8", "#f1d9c8", "#d69eb5"].map(
+        heartPalette = ["#dcaebf", "#ead3c4", "#cf9faf"].map(
           (color) => new THREE.Color(color),
         );
       for (let i = 0; i < heartPointCount; i++) {
@@ -1060,7 +1091,7 @@
           size: reduceEffects ? 0.085 : 0.095,
           map: glow,
           transparent: true,
-          opacity: reduceEffects ? 0.9 : 0.98,
+          opacity: reduceEffects ? 0.78 : 0.84,
           vertexColors: true,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
@@ -1083,9 +1114,9 @@
       photoStarCanvas.width = photoStarCanvas.height = 96;
       const psg = photoStarCanvas.getContext("2d");
       const pGlow = psg.createRadialGradient(48, 48, 2, 48, 48, 46);
-      pGlow.addColorStop(0, "rgba(255,255,255,1)");
-      pGlow.addColorStop(0.24, "rgba(255,224,130,.95)");
-      pGlow.addColorStop(1, "rgba(255,190,70,0)");
+      pGlow.addColorStop(0, "rgba(255,238,238,.86)");
+      pGlow.addColorStop(0.24, "rgba(244,211,180,.76)");
+      pGlow.addColorStop(1, "rgba(226,174,185,0)");
       psg.fillStyle = pGlow;
       psg.fillRect(0, 0, 96, 96);
       psg.beginPath();
@@ -1097,7 +1128,7 @@
         i ? psg.lineTo(x, y) : psg.moveTo(x, y);
       }
       psg.closePath();
-      psg.fillStyle = "#fff4c2";
+      psg.fillStyle = "#f2d9d2";
       psg.fill();
       const photoStarMap = new THREE.CanvasTexture(photoStarCanvas);
       const photoStars = [];
@@ -1195,9 +1226,9 @@
       const ribbon = new THREE.Mesh(
         ribbonGeometry,
         new THREE.MeshBasicMaterial({
-          color: "#f0d1c3",
+          color: "#e3bdc8",
           transparent: true,
-          opacity: reduceEffects ? 0.64 : 0.92,
+          opacity: reduceEffects ? 0.52 : 0.7,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
         }),
@@ -1210,8 +1241,8 @@
       giftCanvas.height = 160;
       const giftCtx = giftCanvas.getContext("2d");
       const giftHalo = giftCtx.createRadialGradient(96, 88, 8, 96, 88, 82);
-      giftHalo.addColorStop(0, "rgba(239, 190, 211, .62)");
-      giftHalo.addColorStop(0.5, "rgba(222, 174, 199, .24)");
+      giftHalo.addColorStop(0, "rgba(239, 190, 211, .48)");
+      giftHalo.addColorStop(0.5, "rgba(222, 174, 199, .18)");
       giftHalo.addColorStop(1, "rgba(218, 180, 200, 0)");
       giftCtx.fillStyle = giftHalo;
       giftCtx.fillRect(0, 0, giftCanvas.width, giftCanvas.height);
@@ -1219,24 +1250,24 @@
       giftGradient.addColorStop(0, "#e6c0cb");
       giftGradient.addColorStop(1, "#c99caf");
       giftCtx.shadowColor = "#edc1d1";
-      giftCtx.shadowBlur = 17;
+      giftCtx.shadowBlur = 12;
       giftCtx.fillStyle = giftGradient;
       giftCtx.fillRect(60, 78, 72, 53);
       giftCtx.fillRect(54, 68, 84, 14);
       giftCtx.shadowBlur = 0;
-      giftCtx.strokeStyle = "rgba(255, 239, 222, .88)";
+      giftCtx.strokeStyle = "rgba(246, 224, 216, .72)";
       giftCtx.lineWidth = 2;
       giftCtx.strokeRect(60, 78, 72, 53);
       giftCtx.strokeRect(54, 68, 84, 14);
-      giftCtx.fillStyle = "#f4dfc7";
+      giftCtx.fillStyle = "#e9cfbf";
       giftCtx.fillRect(92, 68, 9, 63);
       giftCtx.beginPath();
       giftCtx.ellipse(84, 63, 13, 8, -0.38, 0, Math.PI * 2);
       giftCtx.ellipse(109, 63, 13, 8, 0.38, 0, Math.PI * 2);
-      giftCtx.strokeStyle = "rgba(246, 224, 207, .95)";
+      giftCtx.strokeStyle = "rgba(239, 216, 205, .8)";
       giftCtx.lineWidth = 4;
       giftCtx.stroke();
-      giftCtx.fillStyle = "rgba(255, 237, 223, .9)";
+      giftCtx.fillStyle = "rgba(239, 216, 205, .76)";
       giftCtx.beginPath();
       giftCtx.arc(96, 65, 4, 0, Math.PI * 2);
       giftCtx.fill();
@@ -1297,7 +1328,7 @@
             size: reduceEffects ? 0.052 : 0.065,
             map: glow,
             transparent: true,
-            opacity: reduceEffects ? 0.7 : 0.78,
+            opacity: reduceEffects ? 0.64 : 0.72,
             vertexColors: true,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
@@ -1459,11 +1490,11 @@
       const snow = new THREE.Points(
         snowGeo,
         new THREE.PointsMaterial({
-          color: 0xd9f4ff,
+          color: 0xe4c7d5,
           size: reduceEffects ? 0.038 : 0.045,
           map: glow,
           transparent: true,
-          opacity: reduceEffects ? 0.72 : 0.8,
+          opacity: reduceEffects ? 0.6 : 0.68,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
           sizeAttenuation: true,
@@ -1478,7 +1509,7 @@
       const dustSpeeds = new Float32Array(dustCount);
       const dustPhases = new Float32Array(dustCount);
       const dustPalette = [
-        new THREE.Color("#a9dff5"),
+        new THREE.Color("#d9b5c4"),
         new THREE.Color("#ead5b3"),
         new THREE.Color("#e7c3d9"),
       ];
@@ -1903,7 +1934,7 @@
         );
         flightTrailGradient.addColorStop(0, "rgba(255,171,211,0)");
         flightTrailGradient.addColorStop(0.65, "rgba(255,171,211,.5)");
-        flightTrailGradient.addColorStop(1, "rgba(255,244,251,.95)");
+        flightTrailGradient.addColorStop(1, "rgba(246,220,230,.76)");
       }
       function drawFlightTrail() {
         if (!flight || flightTrailCount < 2) {
@@ -1934,7 +1965,7 @@
             flightTrailPoints[offset + 1],
           );
         }
-        trailCtx.strokeStyle = flightTrailGradient || "rgba(255,244,251,.78)";
+        trailCtx.strokeStyle = flightTrailGradient || "rgba(242,211,223,.62)";
         trailCtx.lineWidth = reduceEffects ? 1.7 : 2.2;
         trailCtx.lineCap = "round";
         trailCtx.shadowColor = "#ffb9dc";
@@ -2038,11 +2069,11 @@
             topperTrail[pointOffset + 1],
           );
         }
-        vortexCtx.strokeStyle = "rgba(255, 239, 220, .96)";
+        vortexCtx.strokeStyle = "rgba(238, 207, 216, .78)";
         vortexCtx.lineWidth = reduceEffects ? 2.8 : 3.5;
         vortexCtx.lineCap = "round";
         vortexCtx.shadowColor = "#f0d1c3";
-        vortexCtx.shadowBlur = reduceEffects ? 14 : 24;
+        vortexCtx.shadowBlur = reduceEffects ? 10 : 17;
         vortexCtx.stroke();
         vortexCtx.restore();
         vortexTrailActive = true;
@@ -2311,7 +2342,7 @@
         elapsed += dt;
         // 绘制星星闪烁，避免额外依赖
         ctx.clearRect(0, 0, innerWidth, innerHeight);
-        ctx.fillStyle = "rgb(210,232,255)";
+        ctx.fillStyle = "rgb(206,190,211)";
         ctx.shadowColor = "#8fcfff";
         for (const s of stars) {
           const alpha =

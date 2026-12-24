@@ -151,6 +151,62 @@
         opacity: 0.72;
         pointer-events: none;
       }
+      .music-toggle {
+        position: fixed;
+        z-index: 4;
+        top: max(12px, env(safe-area-inset-top));
+        right: max(14px, env(safe-area-inset-right));
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        padding: 0;
+        border: 1px solid rgba(241, 217, 200, 0.35);
+        border-radius: 50%;
+        color: #f1d9c8;
+        background: rgba(10, 17, 38, 0.32);
+        box-shadow: 0 0 14px rgba(228, 190, 207, 0.14);
+        -webkit-backdrop-filter: blur(7px);
+        backdrop-filter: blur(7px);
+        cursor: pointer;
+        touch-action: manipulation;
+        transition:
+          background 180ms ease,
+          box-shadow 180ms ease,
+          transform 180ms ease;
+      }
+      .music-toggle:hover,
+      .music-toggle.is-playing {
+        background: rgba(229, 204, 215, 0.12);
+        box-shadow: 0 0 18px rgba(228, 190, 207, 0.24);
+      }
+      .music-toggle:active {
+        transform: scale(0.94);
+      }
+      .music-toggle:focus-visible {
+        outline: 2px solid rgba(244, 221, 213, 0.8);
+        outline-offset: 3px;
+      }
+      .music-toggle svg {
+        display: none;
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.7;
+        filter: drop-shadow(0 0 4px rgba(243, 218, 193, 0.56));
+      }
+      .music-toggle .icon-muted {
+        display: block;
+      }
+      .music-toggle.is-playing .icon-muted {
+        display: none;
+      }
+      .music-toggle.is-playing .icon-playing {
+        display: block;
+      }
       .code-note {
         position: fixed;
         z-index: 2;
@@ -281,36 +337,60 @@
       .greeting-note .greeting-line:nth-child(4) {
         transition-delay: 1.96s;
       }
-      @media (max-width: 760px) {
+      @media (max-width: 767px), (pointer: coarse) and (max-width: 1024px) {
+        .music-toggle {
+          top: max(8px, env(safe-area-inset-top));
+          right: max(8px, env(safe-area-inset-right));
+          width: 40px;
+          height: 40px;
+        }
         .code-note {
-          top: 14px;
-          left: 12px;
-          width: 32vw;
-          max-width: 180px;
+          top: max(8px, env(safe-area-inset-top));
+          left: max(8px, env(safe-area-inset-left));
+          width: min(32vw, 160px);
+          max-width: 160px;
           overflow: hidden;
           color: rgba(222, 223, 238, 0.32);
-          font-size: clamp(5.5px, 1.55vw, 8px);
-          line-height: 1.5;
+          font-size: clamp(5.5px, 1.4vw, 7px);
+          line-height: 1.42;
         }
         .greeting {
-          top: max(54px, 6vh);
-          right: 12px;
-          width: min(60vw, 300px);
-          text-align: right;
-          transform: none;
+          top: auto;
+          right: auto;
+          bottom: calc(clamp(58px, 7vh, 74px) + env(safe-area-inset-bottom));
+          left: 50%;
+          width: min(92vw, 360px);
+          text-align: center;
+          opacity: 0.82;
+          transform: translateX(-50%);
         }
         .greeting-script {
-          font-size: clamp(18px, 4.6vw, 25px);
+          font-size: clamp(17px, 4.6vw, 22px);
         }
         .greeting-to {
-          margin: 6px 0 7px;
-          font-size: 10px;
+          margin: 4px 0 5px;
+          font-size: 9px;
         }
         .greeting-note {
-          font-size: clamp(9px, 2.4vw, 11px);
-          line-height: 1.5;
-          letter-spacing: 0.025em;
+          font-size: clamp(8.5px, 2.3vw, 10px);
+          line-height: 1.32;
+          letter-spacing: 0.02em;
           white-space: normal;
+        }
+        .title {
+          bottom: calc(22px + env(safe-area-inset-bottom));
+          font-size: clamp(17px, 4.8vw, 22px);
+          letter-spacing: 0.1em;
+          text-shadow:
+            0 0 6px #fff,
+            0 0 14px #d9b5c4,
+            0 0 26px #8f769f;
+        }
+        .hint {
+          bottom: calc(6px + env(safe-area-inset-bottom));
+          padding: 0 8px;
+          font-size: clamp(8px, 2.2vw, 10px);
+          letter-spacing: 0.04em;
         }
       }
       .photo-overlay {
@@ -386,6 +466,23 @@
     <canvas id="flightTrail"></canvas>
     <div class="title">Merry Christmas</div>
     <div class="hint">点击树上的星星，收集圣诞回忆 · 点击树体开启祝福</div>
+    <button
+      class="music-toggle"
+      id="musicToggle"
+      type="button"
+      title="播放背景音乐"
+      aria-label="播放背景音乐"
+      aria-pressed="false"
+    >
+      <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9H4z" />
+        <path d="m17 9 4 6m0-6-4 6" />
+      </svg>
+      <svg class="icon-playing" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9H4z" />
+        <path d="M16 9a4 4 0 0 1 0 6m2.5-8.5a8 8 0 0 1 0 11" />
+      </svg>
+    </button>
     <!-- 星空上的代码装饰与贺卡祝福，不铺底色也不参与指针交互。 -->
     <aside class="code-note" aria-hidden="true">
       <pre><span class="code-line">// Christmas Eve</span><span class="code-line">const tree = new Pine();</span><span class="code-line">const light = gift.open();</span><span class="code-line">await light.spiral();</span><span class="code-line">const dust = light.scatter();</span><span class="code-line">await dust.gather();</span><span class="code-line">tree.formFrom(dust);</span><span class="code-line">await dust.trace(ribbon);</span><span class="code-line">tree.tip = heart(dust);</span><span class="code-line">write("Merry Christmas");</span></pre>
@@ -421,21 +518,91 @@
         <div class="photo-fallback" id="photoFallback">Merry Christmas</div>
       </article>
     </div>
+    <!-- 背景音乐只在用户首次操作后播放，以符合手机浏览器的自动播放限制。 -->
+    <audio id="bgm" loop preload="auto">
+      <source src="bgm.mp4" type="audio/mp4" />
+    </audio>
     <script type="module">
       import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
+
+      const bgm = document.querySelector("#bgm"),
+        musicToggle = document.querySelector("#musicToggle");
+      let isBgmStarting = false,
+        musicGestureHandled = false;
+      bgm.volume = 0.5;
+
+      function updateMusicToggle() {
+        const isPlaying = !bgm.paused;
+        musicToggle.classList.toggle("is-playing", isPlaying);
+        musicToggle.setAttribute("aria-pressed", String(isPlaying));
+        const label = isPlaying ? "暂停背景音乐" : "播放背景音乐";
+        musicToggle.setAttribute("aria-label", label);
+        musicToggle.title = label;
+      }
+
+      async function playBackgroundMusic() {
+        if (isBgmStarting || !bgm.paused) return;
+        isBgmStarting = true;
+        bgm.volume = 0.5;
+        try {
+          await bgm.play();
+        } catch {
+          // 自动播放策略或格式不支持时保持静默，动画与交互不受影响。
+        } finally {
+          isBgmStarting = false;
+          updateMusicToggle();
+        }
+      }
+
+      function startMusicOnFirstGesture(event) {
+        if (musicGestureHandled) return;
+        musicGestureHandled = true;
+        if (event.target && musicToggle.contains(event.target)) return;
+        void playBackgroundMusic();
+      }
+
+      document.addEventListener("pointerdown", startMusicOnFirstGesture, {
+        capture: true,
+        once: true,
+      });
+      document.addEventListener("touchstart", startMusicOnFirstGesture, {
+        capture: true,
+        once: true,
+        passive: true,
+      });
+      document.addEventListener("keydown", startMusicOnFirstGesture, {
+        capture: true,
+        once: true,
+      });
+      musicToggle.addEventListener("click", () => {
+        if (bgm.paused) {
+          void playBackgroundMusic();
+        } else {
+          bgm.pause();
+          updateMusicToggle();
+        }
+      });
+      bgm.addEventListener("play", updateMusicToggle);
+      bgm.addEventListener("pause", updateMusicToggle);
+      bgm.addEventListener("error", updateMusicToggle);
+      bgm.addEventListener("ended", () => {
+        bgm.currentTime = 0;
+        void playBackgroundMusic();
+      });
+      updateMusicToggle();
 
       // 按触控/视口和核心数选择非核心特效质量，树体粒子密度保持不变。
       const hasTouch = navigator.maxTouchPoints > 0 || "ontouchstart" in window,
         isMobileDevice =
-          innerWidth <= 760 ||
+          innerWidth < 768 ||
           (hasTouch && Math.min(innerWidth, innerHeight) <= 900),
         isLowEndDevice = (navigator.hardwareConcurrency || 8) <= 4,
-        reduceEffects = isMobileDevice || isLowEndDevice,
+        reduceEffects = isMobileDevice || (isLowEndDevice && innerWidth < 1024),
         ambientParticleScale = reduceEffects ? 0.55 : 1,
         getRenderPixelRatio = () =>
           Math.min(
             window.devicePixelRatio || 1,
-            isMobileDevice ? 1 : isLowEndDevice ? 1.25 : 1.5,
+            isMobileDevice ? 1 : reduceEffects ? 1.25 : 1.5,
           );
 
       // 深蓝星空底图：低性能设备减少背景星点，并在缩放时保留原位置。
@@ -552,7 +719,7 @@
         size: 0.09,
         map: glow,
         transparent: true,
-        opacity: 0.84,
+        opacity: reduceEffects ? 0.78 : 0.84,
         vertexColors: true,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
@@ -682,7 +849,7 @@
       scene.add(distantGalaxy);
 
       // 按三层分别批量绘制；本轮在现有基础上再增加约 50% 粒子。
-      const COUNT = Math.min(17550, innerWidth < 700 ? 8775 : 17550),
+      const COUNT = isMobileDevice ? 8775 : 17550,
         layerCount = COUNT / 3,
         layerStartDelays = [0.2, 2.35, 4.5],
         layerRevealDuration = 2.3,
@@ -890,10 +1057,10 @@
       const topper = new THREE.Points(
         heartGeometry,
         new THREE.PointsMaterial({
-          size: 0.095,
+          size: reduceEffects ? 0.085 : 0.095,
           map: glow,
           transparent: true,
-          opacity: 0.98,
+          opacity: reduceEffects ? 0.9 : 0.98,
           vertexColors: true,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
@@ -949,7 +1116,11 @@
           }),
         );
         sprite.position.set(Math.cos(a) * r, h * 4.35 - 2.18, Math.sin(a) * r);
-        sprite.scale.set(0.48, 0.48, 1);
+        sprite.scale.set(
+          reduceEffects ? 0.44 : 0.48,
+          reduceEffects ? 0.44 : 0.48,
+          1,
+        );
         sprite.userData.photoIndex = i + 1;
         sprite.userData.revealAt = h;
         sprite.visible = false;
@@ -1016,7 +1187,7 @@
         ribbonGeometry = new THREE.TubeGeometry(
           ribbonCurve,
           ribbonSegments,
-          0.022,
+          reduceEffects ? 0.014 : 0.022,
           ribbonRadialSegments,
           false,
         );
@@ -1026,7 +1197,7 @@
         new THREE.MeshBasicMaterial({
           color: "#f0d1c3",
           transparent: true,
-          opacity: 0.92,
+          opacity: reduceEffects ? 0.64 : 0.92,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
         }),
@@ -1079,7 +1250,11 @@
       const giftGroup = new THREE.Group();
       giftGroup.position.set(0, -2.08, 0.82);
       const giftSprite = new THREE.Sprite(giftMaterial);
-      giftSprite.scale.set(0.86, 0.72, 1);
+      giftSprite.scale.set(
+        reduceEffects ? 0.76 : 0.86,
+        reduceEffects ? 0.64 : 0.72,
+        1,
+      );
       giftGroup.add(giftSprite);
 
       const giftDustCount = Math.round(64 * ambientParticleScale),
@@ -1161,7 +1336,7 @@
       const ring = new THREE.Points(
         ringGeo,
         new THREE.PointsMaterial({
-          size: 0.09,
+          size: reduceEffects ? 0.075 : 0.09,
           map: glow,
           transparent: true,
           vertexColors: true,
@@ -1970,7 +2145,8 @@
                 ),
                 easedLight = light * light * (3 - 2 * light);
               layer.geometry.setDrawRange(0, Math.floor(reveal * layer.count));
-              layer.points.material.opacity = 0.12 + 0.72 * easedLight;
+              layer.points.material.opacity =
+                0.12 + (reduceEffects ? 0.64 : 0.72) * easedLight;
             }
             for (let i = 0; i < COUNT; i++) {
               const k = i * 3,
@@ -2004,7 +2180,7 @@
           } else {
             for (const layer of treeLayers) {
               layer.geometry.setDrawRange(0, layer.count);
-              layer.points.material.opacity = 0.84;
+              layer.points.material.opacity = reduceEffects ? 0.76 : 0.84;
             }
             for (let i = 0; i < COUNT; i++) {
               const k = i * 3;
@@ -2114,17 +2290,23 @@
         if (event.target === photoOverlay) closePhoto();
       });
       const clock = new THREE.Clock();
+      const targetFrameInterval = 1000 / (isMobileDevice ? 30 : 60);
       let elapsed = 0,
         fireworkIndex = 0,
-        animationFrameId = 0;
+        animationFrameId = 0,
+        lastFrameTimestamp = 0;
       const fireworkTimes = [1.15, 3.05, 4.95];
       const fireworkColors = ["#c7cbe3", "#e5c6d2", "#ecd9b7"];
-      function animate() {
+      function animate(timestamp) {
         if (document.hidden) {
           animationFrameId = 0;
           return;
         }
         animationFrameId = requestAnimationFrame(animate);
+        if (timestamp - lastFrameTimestamp < targetFrameInterval - 0.5) {
+          return;
+        }
+        lastFrameTimestamp = timestamp;
         const dt = Math.min(clock.getDelta(), 0.04);
         elapsed += dt;
         // 绘制星星闪烁，避免额外依赖
@@ -2194,7 +2376,10 @@
         if (topperProgress >= 1) topper.position.copy(topperTargetPosition);
         if (sceneState === "tree") {
           for (let i = 0; i < photoStars.length; i++) {
-            const pulse = 0.48 + Math.sin(elapsed * 2.4 + i * 1.7) * 0.035;
+            const pulse =
+              (reduceEffects ? 0.44 : 0.48) +
+              Math.sin(elapsed * 2.4 + i * 1.7) *
+                (reduceEffects ? 0.025 : 0.035);
             photoStars[i].scale.set(pulse, pulse, 1);
           }
           topper.scale.setScalar(0.76 + Math.sin(elapsed * 2.1) * 0.035);
