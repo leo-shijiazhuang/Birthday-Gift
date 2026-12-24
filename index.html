@@ -281,36 +281,54 @@
       .greeting-note .greeting-line:nth-child(4) {
         transition-delay: 1.96s;
       }
-      @media (max-width: 760px) {
+      @media (max-width: 767px), (pointer: coarse) and (max-width: 1024px) {
         .code-note {
-          top: 14px;
-          left: 12px;
-          width: 32vw;
-          max-width: 180px;
+          top: max(8px, env(safe-area-inset-top));
+          left: max(8px, env(safe-area-inset-left));
+          width: min(32vw, 160px);
+          max-width: 160px;
           overflow: hidden;
           color: rgba(222, 223, 238, 0.32);
-          font-size: clamp(5.5px, 1.55vw, 8px);
-          line-height: 1.5;
+          font-size: clamp(5.5px, 1.4vw, 7px);
+          line-height: 1.42;
         }
         .greeting {
-          top: max(54px, 6vh);
-          right: 12px;
-          width: min(60vw, 300px);
-          text-align: right;
-          transform: none;
+          top: auto;
+          right: auto;
+          bottom: calc(clamp(58px, 7vh, 74px) + env(safe-area-inset-bottom));
+          left: 50%;
+          width: min(92vw, 360px);
+          text-align: center;
+          opacity: 0.82;
+          transform: translateX(-50%);
         }
         .greeting-script {
-          font-size: clamp(18px, 4.6vw, 25px);
+          font-size: clamp(17px, 4.6vw, 22px);
         }
         .greeting-to {
-          margin: 6px 0 7px;
-          font-size: 10px;
+          margin: 4px 0 5px;
+          font-size: 9px;
         }
         .greeting-note {
-          font-size: clamp(9px, 2.4vw, 11px);
-          line-height: 1.5;
-          letter-spacing: 0.025em;
+          font-size: clamp(8.5px, 2.3vw, 10px);
+          line-height: 1.32;
+          letter-spacing: 0.02em;
           white-space: normal;
+        }
+        .title {
+          bottom: calc(22px + env(safe-area-inset-bottom));
+          font-size: clamp(17px, 4.8vw, 22px);
+          letter-spacing: 0.1em;
+          text-shadow:
+            0 0 6px #fff,
+            0 0 14px #d9b5c4,
+            0 0 26px #8f769f;
+        }
+        .hint {
+          bottom: calc(6px + env(safe-area-inset-bottom));
+          padding: 0 8px;
+          font-size: clamp(8px, 2.2vw, 10px);
+          letter-spacing: 0.04em;
         }
       }
       .photo-overlay {
@@ -427,15 +445,15 @@
       // 按触控/视口和核心数选择非核心特效质量，树体粒子密度保持不变。
       const hasTouch = navigator.maxTouchPoints > 0 || "ontouchstart" in window,
         isMobileDevice =
-          innerWidth <= 760 ||
+          innerWidth < 768 ||
           (hasTouch && Math.min(innerWidth, innerHeight) <= 900),
         isLowEndDevice = (navigator.hardwareConcurrency || 8) <= 4,
-        reduceEffects = isMobileDevice || isLowEndDevice,
+        reduceEffects = isMobileDevice || (isLowEndDevice && innerWidth < 1024),
         ambientParticleScale = reduceEffects ? 0.55 : 1,
         getRenderPixelRatio = () =>
           Math.min(
             window.devicePixelRatio || 1,
-            isMobileDevice ? 1 : isLowEndDevice ? 1.25 : 1.5,
+            isMobileDevice ? 1 : reduceEffects ? 1.25 : 1.5,
           );
 
       // 深蓝星空底图：低性能设备减少背景星点，并在缩放时保留原位置。
@@ -552,7 +570,7 @@
         size: 0.09,
         map: glow,
         transparent: true,
-        opacity: 0.84,
+        opacity: reduceEffects ? 0.78 : 0.84,
         vertexColors: true,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
@@ -682,7 +700,7 @@
       scene.add(distantGalaxy);
 
       // 按三层分别批量绘制；本轮在现有基础上再增加约 50% 粒子。
-      const COUNT = Math.min(17550, innerWidth < 700 ? 8775 : 17550),
+      const COUNT = isMobileDevice ? 8775 : 17550,
         layerCount = COUNT / 3,
         layerStartDelays = [0.2, 2.35, 4.5],
         layerRevealDuration = 2.3,
@@ -890,10 +908,10 @@
       const topper = new THREE.Points(
         heartGeometry,
         new THREE.PointsMaterial({
-          size: 0.095,
+          size: reduceEffects ? 0.085 : 0.095,
           map: glow,
           transparent: true,
-          opacity: 0.98,
+          opacity: reduceEffects ? 0.9 : 0.98,
           vertexColors: true,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
@@ -949,7 +967,11 @@
           }),
         );
         sprite.position.set(Math.cos(a) * r, h * 4.35 - 2.18, Math.sin(a) * r);
-        sprite.scale.set(0.48, 0.48, 1);
+        sprite.scale.set(
+          reduceEffects ? 0.44 : 0.48,
+          reduceEffects ? 0.44 : 0.48,
+          1,
+        );
         sprite.userData.photoIndex = i + 1;
         sprite.userData.revealAt = h;
         sprite.visible = false;
@@ -1016,7 +1038,7 @@
         ribbonGeometry = new THREE.TubeGeometry(
           ribbonCurve,
           ribbonSegments,
-          0.022,
+          reduceEffects ? 0.014 : 0.022,
           ribbonRadialSegments,
           false,
         );
@@ -1026,7 +1048,7 @@
         new THREE.MeshBasicMaterial({
           color: "#f0d1c3",
           transparent: true,
-          opacity: 0.92,
+          opacity: reduceEffects ? 0.64 : 0.92,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
         }),
@@ -1079,7 +1101,11 @@
       const giftGroup = new THREE.Group();
       giftGroup.position.set(0, -2.08, 0.82);
       const giftSprite = new THREE.Sprite(giftMaterial);
-      giftSprite.scale.set(0.86, 0.72, 1);
+      giftSprite.scale.set(
+        reduceEffects ? 0.76 : 0.86,
+        reduceEffects ? 0.64 : 0.72,
+        1,
+      );
       giftGroup.add(giftSprite);
 
       const giftDustCount = Math.round(64 * ambientParticleScale),
@@ -1161,7 +1187,7 @@
       const ring = new THREE.Points(
         ringGeo,
         new THREE.PointsMaterial({
-          size: 0.09,
+          size: reduceEffects ? 0.075 : 0.09,
           map: glow,
           transparent: true,
           vertexColors: true,
@@ -1759,8 +1785,7 @@
             flightTrailPoints[offset + 1],
           );
         }
-        trailCtx.strokeStyle =
-          flightTrailGradient || "rgba(255,244,251,.78)";
+        trailCtx.strokeStyle = flightTrailGradient || "rgba(255,244,251,.78)";
         trailCtx.lineWidth = reduceEffects ? 1.7 : 2.2;
         trailCtx.lineCap = "round";
         trailCtx.shadowColor = "#ffb9dc";
@@ -1852,7 +1877,10 @@
         vortexCtx.save();
         vortexCtx.globalCompositeOperation = "lighter";
         vortexCtx.beginPath();
-        vortexCtx.moveTo(topperTrail[firstOffset], topperTrail[firstOffset + 1]);
+        vortexCtx.moveTo(
+          topperTrail[firstOffset],
+          topperTrail[firstOffset + 1],
+        );
         for (let i = 1; i < topperTrailCount; i++) {
           const index = (firstIndex + i) % topperTrailCapacity,
             pointOffset = index * 2;
@@ -1968,7 +1996,8 @@
                 ),
                 easedLight = light * light * (3 - 2 * light);
               layer.geometry.setDrawRange(0, Math.floor(reveal * layer.count));
-              layer.points.material.opacity = 0.12 + 0.72 * easedLight;
+              layer.points.material.opacity =
+                0.12 + (reduceEffects ? 0.64 : 0.72) * easedLight;
             }
             for (let i = 0; i < COUNT; i++) {
               const k = i * 3,
@@ -2002,7 +2031,7 @@
           } else {
             for (const layer of treeLayers) {
               layer.geometry.setDrawRange(0, layer.count);
-              layer.points.material.opacity = 0.84;
+              layer.points.material.opacity = reduceEffects ? 0.76 : 0.84;
             }
             for (let i = 0; i < COUNT; i++) {
               const k = i * 3;
@@ -2112,17 +2141,23 @@
         if (event.target === photoOverlay) closePhoto();
       });
       const clock = new THREE.Clock();
+      const targetFrameInterval = 1000 / (isMobileDevice ? 30 : 60);
       let elapsed = 0,
         fireworkIndex = 0,
-        animationFrameId = 0;
+        animationFrameId = 0,
+        lastFrameTimestamp = 0;
       const fireworkTimes = [1.15, 3.05, 4.95];
       const fireworkColors = ["#c7cbe3", "#e5c6d2", "#ecd9b7"];
-      function animate() {
+      function animate(timestamp) {
         if (document.hidden) {
           animationFrameId = 0;
           return;
         }
         animationFrameId = requestAnimationFrame(animate);
+        if (timestamp - lastFrameTimestamp < targetFrameInterval - 0.5) {
+          return;
+        }
+        lastFrameTimestamp = timestamp;
         const dt = Math.min(clock.getDelta(), 0.04);
         elapsed += dt;
         // 绘制星星闪烁，避免额外依赖
@@ -2192,7 +2227,10 @@
         if (topperProgress >= 1) topper.position.copy(topperTargetPosition);
         if (sceneState === "tree") {
           for (let i = 0; i < photoStars.length; i++) {
-            const pulse = 0.48 + Math.sin(elapsed * 2.4 + i * 1.7) * 0.035;
+            const pulse =
+              (reduceEffects ? 0.44 : 0.48) +
+              Math.sin(elapsed * 2.4 + i * 1.7) *
+                (reduceEffects ? 0.025 : 0.035);
             photoStars[i].scale.set(pulse, pulse, 1);
           }
           topper.scale.setScalar(0.76 + Math.sin(elapsed * 2.1) * 0.035);
@@ -2290,7 +2328,8 @@
           topperTrailCursor = 0;
         } else {
           clock.start();
-          if (!animationFrameId) animationFrameId = requestAnimationFrame(animate);
+          if (!animationFrameId)
+            animationFrameId = requestAnimationFrame(animate);
         }
       });
       if (!document.hidden) animationFrameId = requestAnimationFrame(animate);
