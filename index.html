@@ -558,6 +558,9 @@
 
       const bgm = document.querySelector("#bgm"),
         musicToggle = document.querySelector("#musicToggle");
+      const bgmUrl = new URL("bgm.mp4", document.baseURI);
+      bgmUrl.searchParams.set("v", Date.now().toString());
+      bgm.src = bgmUrl.href;
       let isBgmStarting = false,
         musicGestureHandled = false;
       bgm.volume = 0.5;
