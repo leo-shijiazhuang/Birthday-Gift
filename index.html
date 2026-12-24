@@ -424,38 +424,78 @@
     <script type="module">
       import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
 
-      // 深蓝星空底图：150 颗星星各自闪烁
+      // 按触控/视口和核心数选择非核心特效质量，树体粒子密度保持不变。
+      const hasTouch = navigator.maxTouchPoints > 0 || "ontouchstart" in window,
+        isMobileDevice =
+          innerWidth <= 760 ||
+          (hasTouch && Math.min(innerWidth, innerHeight) <= 900),
+        isLowEndDevice = (navigator.hardwareConcurrency || 8) <= 4,
+        reduceEffects = isMobileDevice || isLowEndDevice,
+        ambientParticleScale = reduceEffects ? 0.55 : 1,
+        getRenderPixelRatio = () =>
+          Math.min(
+            window.devicePixelRatio || 1,
+            isMobileDevice ? 1 : isLowEndDevice ? 1.25 : 1.5,
+          );
+
+      // 深蓝星空底图：低性能设备减少背景星点，并在缩放时保留原位置。
       const sky = document.querySelector("#sky"),
         ctx = sky.getContext("2d");
       const flightCanvas = document.querySelector("#flightTrail"),
         trailCtx = flightCanvas.getContext("2d");
       const vortexCanvas = document.querySelector("#vortexTrail"),
         vortexCtx = vortexCanvas.getContext("2d");
-      let stars = [];
+      const skyStarCount = Math.round(150 * ambientParticleScale);
+      const flightTrailCapacity = reduceEffects ? 22 : 38,
+        flightTrailPoints = new Float32Array(flightTrailCapacity * 2);
+      let stars = [],
+        skyWidth = 0,
+        skyHeight = 0,
+        flightTrailHasContent = false,
+        flightTrailGradient = null,
+        flightTrailCount = 0,
+        flightTrailCursor = 0;
       function resizeFlightTrail() {
-        const dpr = Math.min(devicePixelRatio || 1, 2);
-        flightCanvas.width = innerWidth * dpr;
-        flightCanvas.height = innerHeight * dpr;
+        const dpr = getRenderPixelRatio();
+        flightCanvas.width = Math.round(innerWidth * dpr);
+        flightCanvas.height = Math.round(innerHeight * dpr);
         trailCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        flightTrailHasContent = false;
+        flightTrailGradient = null;
+        flightTrailCount = 0;
+        flightTrailCursor = 0;
       }
       function resizeVortexTrail() {
-        const dpr = Math.min(devicePixelRatio || 1, 1.5);
-        vortexCanvas.width = innerWidth * dpr;
-        vortexCanvas.height = innerHeight * dpr;
+        const dpr = getRenderPixelRatio();
+        vortexCanvas.width = Math.round(innerWidth * dpr);
+        vortexCanvas.height = Math.round(innerHeight * dpr);
         vortexCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
       function resizeSky() {
-        const dpr = Math.min(devicePixelRatio || 1, 2);
-        sky.width = innerWidth * dpr;
-        sky.height = innerHeight * dpr;
+        const dpr = getRenderPixelRatio(),
+          oldWidth = skyWidth || innerWidth,
+          oldHeight = skyHeight || innerHeight;
+        sky.width = Math.round(innerWidth * dpr);
+        sky.height = Math.round(innerHeight * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        stars = Array.from({ length: 150 }, () => ({
-          x: Math.random() * innerWidth,
-          y: Math.random() * innerHeight,
-          r: 0.35 + Math.random() * 1.25,
-          p: Math.random() * Math.PI * 2,
-          s: 0.5 + Math.random() * 2,
-        }));
+        if (stars.length === 0) {
+          stars = Array.from({ length: skyStarCount }, () => ({
+            x: Math.random() * innerWidth,
+            y: Math.random() * innerHeight,
+            r: 0.35 + Math.random() * 1.25,
+            p: Math.random() * Math.PI * 2,
+            s: 0.5 + Math.random() * 2,
+          }));
+        } else {
+          const scaleX = innerWidth / oldWidth,
+            scaleY = innerHeight / oldHeight;
+          for (const star of stars) {
+            star.x *= scaleX;
+            star.y *= scaleY;
+          }
+        }
+        skyWidth = innerWidth;
+        skyHeight = innerHeight;
       }
       resizeSky();
       resizeFlightTrail();
@@ -488,9 +528,9 @@
             return c;
           })(),
         alpha: true,
-        antialias: true,
+        antialias: !reduceEffects,
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setPixelRatio(getRenderPixelRatio());
       renderer.setSize(innerWidth, innerHeight);
 
       // 用 canvas 绘制柔和圆形光晕，作为所有粒子的贴图
@@ -565,7 +605,9 @@
           opacity: 0.25,
         },
       ];
-      for (const layer of nebulaLayers) {
+      for (let layerIndex = 0; layerIndex < nebulaLayers.length; layerIndex++) {
+        if (reduceEffects && layerIndex > 0) continue;
+        const layer = nebulaLayers[layerIndex];
         const haze = new THREE.Sprite(
           new THREE.SpriteMaterial({
             map: nebulaTexture(layer.center, layer.edge),
@@ -581,7 +623,9 @@
       }
 
       // 低密度三臂星系盘放在树后，以纵深倾斜和慢速自转制造远景。
-      const galaxyCount = Math.min(560, innerWidth < 700 ? 280 : 560);
+      const galaxyCount = Math.round(
+        Math.min(560, innerWidth < 700 ? 280 : 560) * ambientParticleScale,
+      );
       const galaxyPositions = new Float32Array(galaxyCount * 3);
       const galaxyColors = new Float32Array(galaxyCount * 3);
       const galaxyPalette = [
@@ -624,10 +668,10 @@
       const galaxyPoints = new THREE.Points(
         galaxyGeometry,
         new THREE.PointsMaterial({
-          size: 0.052,
+          size: reduceEffects ? 0.044 : 0.052,
           map: glow,
           transparent: true,
-          opacity: 0.28,
+          opacity: reduceEffects ? 0.23 : 0.28,
           vertexColors: true,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
@@ -748,8 +792,12 @@
         topperTargetPosition = new THREE.Vector3(0, 2.38, 0);
       let topperProgress = 0,
         cardRevealStart = null;
-      const topperTrail = [];
+      const topperTrailCapacity = reduceEffects ? 20 : 34,
+        topperTrail = new Float32Array(topperTrailCapacity * 2);
+      let topperTrailCount = 0,
+        topperTrailCursor = 0;
       const topperTrailPoint = new THREE.Vector3();
+      const flightCurvePoint = new THREE.Vector3();
 
       // 装饰从不同方向缓缓飞入，按序就位，避免开场瞬间全部出现。
       const introElements = [];
@@ -1034,7 +1082,7 @@
       giftSprite.scale.set(0.86, 0.72, 1);
       giftGroup.add(giftSprite);
 
-      const giftDustCount = 64,
+      const giftDustCount = Math.round(64 * ambientParticleScale),
         giftDustPositions = new Float32Array(giftDustCount * 3),
         giftDustColors = new Float32Array(giftDustCount * 3),
         giftDustAngles = new Float32Array(giftDustCount),
@@ -1071,10 +1119,10 @@
         new THREE.Points(
           giftDustGeometry,
           new THREE.PointsMaterial({
-            size: 0.065,
+            size: reduceEffects ? 0.052 : 0.065,
             map: glow,
             transparent: true,
-            opacity: 0.78,
+            opacity: reduceEffects ? 0.7 : 0.78,
             vertexColors: true,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
@@ -1177,11 +1225,12 @@
         },
       ];
       for (const spec of orbitSpecs) {
-        const orbitPos = new Float32Array(spec.count * 3);
-        const orbitColors = new Float32Array(spec.count * 3);
-        const color = new THREE.Color(spec.color);
-        for (let i = 0; i < spec.count; i++) {
-          const a = (i / spec.count) * Math.PI * 2,
+        const orbitCount = Math.round(spec.count * ambientParticleScale),
+          orbitPos = new Float32Array(orbitCount * 3),
+          orbitColors = new Float32Array(orbitCount * 3),
+          color = new THREE.Color(spec.color);
+        for (let i = 0; i < orbitCount; i++) {
+          const a = (i / orbitCount) * Math.PI * 2,
             radius = spec.radius * (0.96 + Math.random() * 0.08),
             k = i * 3;
           orbitPos[k] = Math.cos(a) * radius;
@@ -1203,10 +1252,10 @@
         const orbit = new THREE.Points(
           orbitGeo,
           new THREE.PointsMaterial({
-            size: 0.042,
+            size: reduceEffects ? 0.036 : 0.042,
             map: glow,
             transparent: true,
-            opacity: 0.34,
+            opacity: reduceEffects ? 0.28 : 0.34,
             vertexColors: true,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
@@ -1220,7 +1269,7 @@
       }
 
       // 独立雪花粒子
-      const snowN = 240,
+      const snowN = Math.round(240 * ambientParticleScale),
         snowPos = new Float32Array(snowN * 3),
         snowSpeed = new Float32Array(snowN);
       for (let i = 0; i < snowN; i++) {
@@ -1236,10 +1285,10 @@
         snowGeo,
         new THREE.PointsMaterial({
           color: 0xd9f4ff,
-          size: 0.045,
+          size: reduceEffects ? 0.038 : 0.045,
           map: glow,
           transparent: true,
-          opacity: 0.8,
+          opacity: reduceEffects ? 0.72 : 0.8,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
           sizeAttenuation: true,
@@ -1248,7 +1297,7 @@
       scene.add(snow);
 
       // 少量近景微尘用更浅的亮度和缓慢漂浮，与树前的雪花错开景深。
-      const dustCount = 72;
+      const dustCount = Math.round(72 * ambientParticleScale);
       const dustPositions = new Float32Array(dustCount * 3);
       const dustColors = new Float32Array(dustCount * 3);
       const dustSpeeds = new Float32Array(dustCount);
@@ -1283,10 +1332,10 @@
       const foregroundDust = new THREE.Points(
         dustGeometry,
         new THREE.PointsMaterial({
-          size: 0.034,
+          size: reduceEffects ? 0.03 : 0.034,
           map: glow,
           transparent: true,
-          opacity: 0.3,
+          opacity: reduceEffects ? 0.26 : 0.3,
           vertexColors: true,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
@@ -1298,7 +1347,7 @@
       // 烟花只在开场定时绽放，不绑定鼠标点击。
       let fireworks = [];
       function launchFirework(x, y, z, color) {
-        const n = 125,
+        const n = Math.round(125 * ambientParticleScale),
           p = new Float32Array(n * 3),
           v = new Float32Array(n * 3),
           c = new Float32Array(n * 3);
@@ -1325,7 +1374,7 @@
         const points = new THREE.Points(
           geo,
           new THREE.PointsMaterial({
-            size: 0.09,
+            size: reduceEffects ? 0.075 : 0.09,
             map: glow,
             transparent: true,
             vertexColors: true,
@@ -1415,6 +1464,9 @@
         sprite.scale.setScalar(0.25);
         scene.add(sprite);
         source.visible = false;
+        flightTrailCount = 0;
+        flightTrailCursor = 0;
+        setFlightTrailGradient(start, end);
         flight = {
           source,
           sprite,
@@ -1422,7 +1474,6 @@
           duration: 3.8,
           elapsed: 0,
           stage: "outbound",
-          trail: [],
         };
       }
       function setPhoto(index) {
@@ -1444,7 +1495,8 @@
         const origin = projectObject(flight.sprite);
         photoOverlay.classList.add("active");
         flight.stage = "opening";
-        flight.trail.length = 0;
+        flightTrailCount = 0;
+        flightTrailCursor = 0;
         cardAnimating = true;
         const animation = photoCard.animate(
           [
@@ -1516,7 +1568,10 @@
           flight.stage = "returning";
           flight.elapsed = 0;
           flight.duration = 5.2;
-          flight.trail.length = 0;
+          flightTrailCount = 0;
+          flightTrailCursor = 0;
+          flight.source.getWorldPosition(flightGradientEnd);
+          setFlightTrailGradient(flight.sprite.position, flightGradientEnd);
         };
       }
       const resetTreeButton = document.querySelector("#resetTree");
@@ -1637,15 +1692,15 @@
         messageTargets = targets;
         for (let i = 0; i < COUNT; i++) {
           const k = i * 3,
-            direction = new THREE.Vector3(
-              pos[k] + (Math.random() - 0.5) * 0.8,
-              pos[k + 1] * 0.7 + (Math.random() - 0.2),
-              pos[k + 2] + (Math.random() - 0.5) * 0.8,
-            ).normalize(),
+            dx = pos[k] + (Math.random() - 0.5) * 0.8,
+            dy = pos[k + 1] * 0.7 + (Math.random() - 0.2),
+            dz = pos[k + 2] + (Math.random() - 0.5) * 0.8,
+            inverseLength =
+              1 / Math.max(Math.sqrt(dx * dx + dy * dy + dz * dz), 0.0001),
             speed = 2.4 + Math.random() * 4.2;
-          explosionVelocity[k] = direction.x * speed;
-          explosionVelocity[k + 1] = direction.y * speed;
-          explosionVelocity[k + 2] = direction.z * speed;
+          explosionVelocity[k] = dx * inverseLength * speed;
+          explosionVelocity[k + 1] = dy * inverseLength * speed;
+          explosionVelocity[k + 2] = dz * inverseLength * speed;
         }
         createBurst();
       }
@@ -1656,52 +1711,95 @@
         resetTreeButton.classList.remove("visible");
       }
       resetTreeButton.addEventListener("click", beginReset);
+      const flightScreenPoint = new THREE.Vector3();
+      const flightGradientEnd = new THREE.Vector3();
+      function setFlightTrailGradient(start, end) {
+        if (reduceEffects) {
+          flightTrailGradient = null;
+          return;
+        }
+        flightScreenPoint.copy(start).project(camera);
+        flightGradientEnd.copy(end).project(camera);
+        flightTrailGradient = trailCtx.createLinearGradient(
+          ((flightScreenPoint.x + 1) * innerWidth) / 2,
+          ((1 - flightScreenPoint.y) * innerHeight) / 2,
+          ((flightGradientEnd.x + 1) * innerWidth) / 2,
+          ((1 - flightGradientEnd.y) * innerHeight) / 2,
+        );
+        flightTrailGradient.addColorStop(0, "rgba(255,171,211,0)");
+        flightTrailGradient.addColorStop(0.65, "rgba(255,171,211,.5)");
+        flightTrailGradient.addColorStop(1, "rgba(255,244,251,.95)");
+      }
       function drawFlightTrail() {
+        if (!flight || flightTrailCount < 2) {
+          if (flightTrailHasContent) {
+            trailCtx.clearRect(0, 0, innerWidth, innerHeight);
+            flightTrailHasContent = false;
+          }
+          return;
+        }
         trailCtx.clearRect(0, 0, innerWidth, innerHeight);
-        if (!flight || flight.trail.length < 2) return;
-        const trail = flight.trail;
+        flightTrailHasContent = true;
+        const firstIndex =
+            (flightTrailCursor - flightTrailCount + flightTrailCapacity) %
+            flightTrailCapacity,
+          firstOffset = firstIndex * 2;
         trailCtx.save();
         trailCtx.globalCompositeOperation = "lighter";
-        const gradient = trailCtx.createLinearGradient(
-          trail[0].x,
-          trail[0].y,
-          trail[trail.length - 1].x,
-          trail[trail.length - 1].y,
-        );
-        gradient.addColorStop(0, "rgba(255,171,211,0)");
-        gradient.addColorStop(0.65, "rgba(255,171,211,.5)");
-        gradient.addColorStop(1, "rgba(255,244,251,.95)");
         trailCtx.beginPath();
-        trailCtx.moveTo(trail[0].x, trail[0].y);
-        for (let i = 1; i < trail.length; i++) {
-          trailCtx.lineTo(trail[i].x, trail[i].y);
+        trailCtx.moveTo(
+          flightTrailPoints[firstOffset],
+          flightTrailPoints[firstOffset + 1],
+        );
+        for (let i = 1; i < flightTrailCount; i++) {
+          const index = (firstIndex + i) % flightTrailCapacity,
+            offset = index * 2;
+          trailCtx.lineTo(
+            flightTrailPoints[offset],
+            flightTrailPoints[offset + 1],
+          );
         }
-        trailCtx.strokeStyle = gradient;
-        trailCtx.lineWidth = 2.2;
+        trailCtx.strokeStyle =
+          flightTrailGradient || "rgba(255,244,251,.78)";
+        trailCtx.lineWidth = reduceEffects ? 1.7 : 2.2;
         trailCtx.lineCap = "round";
         trailCtx.shadowColor = "#ffb9dc";
-        trailCtx.shadowBlur = 13;
+        trailCtx.shadowBlur = reduceEffects ? 8 : 13;
         trailCtx.stroke();
         trailCtx.restore();
       }
-      const vortexSampleCount = Math.min(220, Math.floor(COUNT / 10));
+      const vortexSampleCount = Math.floor(
+        Math.min(220, Math.floor(COUNT / 10)) * ambientParticleScale,
+      );
       const previousVortex = new Float32Array(vortexSampleCount * 2);
+      const currentVortex = new Float32Array(vortexSampleCount * 2);
+      const vortexTrailColors = [
+        "rgba(238, 210, 220, .48)",
+        "rgba(246, 225, 192, .42)",
+        "rgba(248, 231, 228, .42)",
+      ];
       previousVortex.fill(Number.NaN);
       const vortexPoint = new THREE.Vector3();
+      let vortexTrailActive = false;
       function drawVortexTrail() {
-        vortexCtx.globalCompositeOperation = "destination-out";
-        vortexCtx.fillStyle = "rgba(0, 0, 0, 0.12)";
-        vortexCtx.fillRect(0, 0, innerWidth, innerHeight);
-        vortexCtx.globalCompositeOperation = "source-over";
         if (
           introProgress >= 1 &&
           sceneState !== "exploding" &&
           sceneState !== "forming"
         ) {
           previousVortex.fill(Number.NaN);
+          if (vortexTrailActive) {
+            vortexCtx.clearRect(0, 0, innerWidth, innerHeight);
+            vortexTrailActive = false;
+          }
           return;
         }
-        const paths = [[], [], []];
+        if (vortexTrailActive) {
+          vortexCtx.globalCompositeOperation = "destination-out";
+          vortexCtx.fillStyle = "rgba(0, 0, 0, 0.12)";
+          vortexCtx.fillRect(0, 0, innerWidth, innerHeight);
+          vortexCtx.globalCompositeOperation = "source-over";
+        }
         for (let j = 0; j < vortexSampleCount; j++) {
           const i = Math.floor((j / vortexSampleCount) * COUNT),
             k = i * 3,
@@ -1712,59 +1810,65 @@
             .project(camera);
           const x = ((vortexPoint.x + 1) * innerWidth) / 2,
             y = ((1 - vortexPoint.y) * innerHeight) / 2;
-          if (!Number.isNaN(previousVortex[p])) {
-            paths[j % 3].push([previousVortex[p], previousVortex[p + 1], x, y]);
-          }
-          previousVortex[p] = x;
-          previousVortex[p + 1] = y;
+          currentVortex[p] = x;
+          currentVortex[p + 1] = y;
         }
         vortexCtx.save();
         vortexCtx.globalCompositeOperation = "lighter";
-        vortexCtx.lineWidth = 1.35;
+        vortexCtx.lineWidth = reduceEffects ? 1 : 1.35;
         vortexCtx.lineCap = "round";
-        vortexCtx.shadowBlur = 8;
-        const trailColors = [
-          "rgba(238, 210, 220, .48)",
-          "rgba(246, 225, 192, .42)",
-          "rgba(248, 231, 228, .42)",
-        ];
-        for (let group = 0; group < paths.length; group++) {
+        vortexCtx.shadowBlur = reduceEffects ? 4 : 8;
+        for (let group = 0; group < vortexTrailColors.length; group++) {
           vortexCtx.beginPath();
-          for (const segment of paths[group]) {
-            vortexCtx.moveTo(segment[0], segment[1]);
-            vortexCtx.lineTo(segment[2], segment[3]);
+          for (let j = group; j < vortexSampleCount; j += 3) {
+            const p = j * 2;
+            if (Number.isNaN(previousVortex[p])) continue;
+            vortexCtx.moveTo(previousVortex[p], previousVortex[p + 1]);
+            vortexCtx.lineTo(currentVortex[p], currentVortex[p + 1]);
           }
-          vortexCtx.strokeStyle = trailColors[group];
-          vortexCtx.shadowColor = trailColors[group];
+          vortexCtx.strokeStyle = vortexTrailColors[group];
+          vortexCtx.shadowColor = vortexTrailColors[group];
           vortexCtx.stroke();
         }
         vortexCtx.restore();
+        previousVortex.set(currentVortex);
+        vortexTrailActive = true;
       }
       function drawTopperTrail() {
         if (topperProgress >= 1) return;
         const projected = topper
           .getWorldPosition(topperTrailPoint)
           .project(camera);
-        topperTrail.push({
-          x: ((projected.x + 1) * innerWidth) / 2,
-          y: ((1 - projected.y) * innerHeight) / 2,
-        });
-        if (topperTrail.length > 34) topperTrail.shift();
-        if (topperTrail.length < 2) return;
+        const offset = topperTrailCursor * 2;
+        topperTrail[offset] = ((projected.x + 1) * innerWidth) / 2;
+        topperTrail[offset + 1] = ((1 - projected.y) * innerHeight) / 2;
+        topperTrailCursor = (topperTrailCursor + 1) % topperTrailCapacity;
+        topperTrailCount = Math.min(topperTrailCapacity, topperTrailCount + 1);
+        if (topperTrailCount < 2) return;
+        const firstIndex =
+            (topperTrailCursor - topperTrailCount + topperTrailCapacity) %
+            topperTrailCapacity,
+          firstOffset = firstIndex * 2;
         vortexCtx.save();
         vortexCtx.globalCompositeOperation = "lighter";
         vortexCtx.beginPath();
-        vortexCtx.moveTo(topperTrail[0].x, topperTrail[0].y);
-        for (let i = 1; i < topperTrail.length; i++) {
-          vortexCtx.lineTo(topperTrail[i].x, topperTrail[i].y);
+        vortexCtx.moveTo(topperTrail[firstOffset], topperTrail[firstOffset + 1]);
+        for (let i = 1; i < topperTrailCount; i++) {
+          const index = (firstIndex + i) % topperTrailCapacity,
+            pointOffset = index * 2;
+          vortexCtx.lineTo(
+            topperTrail[pointOffset],
+            topperTrail[pointOffset + 1],
+          );
         }
         vortexCtx.strokeStyle = "rgba(255, 239, 220, .96)";
-        vortexCtx.lineWidth = 3.5;
+        vortexCtx.lineWidth = reduceEffects ? 2.8 : 3.5;
         vortexCtx.lineCap = "round";
         vortexCtx.shadowColor = "#f0d1c3";
-        vortexCtx.shadowBlur = 24;
+        vortexCtx.shadowBlur = reduceEffects ? 14 : 24;
         vortexCtx.stroke();
         vortexCtx.restore();
+        vortexTrailActive = true;
       }
       function updateIntroElements(introAge, dt) {
         for (const entry of introElements) {
@@ -1814,7 +1918,9 @@
         const t = Math.min(1, flight.elapsed / flight.duration),
           eased = t * t * (3 - 2 * t),
           pathT = flight.stage === "outbound" ? eased : 1 - eased;
-        flight.sprite.position.copy(flight.curve.getPointAt(pathT));
+        flight.sprite.position.copy(
+          flight.curve.getPointAt(pathT, flightCurvePoint),
+        );
         const scale =
           flight.stage === "outbound"
             ? 0.25 + 0.23 * eased
@@ -1822,23 +1928,28 @@
         flight.sprite.scale.setScalar(scale);
         flight.sprite.material.rotation =
           (flight.stage === "outbound" ? 1 : -1) * Math.PI * 6 * eased;
-        const screen = flight.sprite.position.clone().project(camera);
-        flight.trail.push({
-          x: ((screen.x + 1) * innerWidth) / 2,
-          y: ((1 - screen.y) * innerHeight) / 2,
-        });
-        if (flight.trail.length > 38) flight.trail.shift();
+        flightScreenPoint.copy(flight.sprite.position).project(camera);
+        const trailOffset = flightTrailCursor * 2;
+        flightTrailPoints[trailOffset] =
+          ((flightScreenPoint.x + 1) * innerWidth) / 2;
+        flightTrailPoints[trailOffset + 1] =
+          ((1 - flightScreenPoint.y) * innerHeight) / 2;
+        flightTrailCursor = (flightTrailCursor + 1) % flightTrailCapacity;
+        flightTrailCount = Math.min(flightTrailCapacity, flightTrailCount + 1);
         if (t >= 1) {
           if (flight.stage === "outbound") {
             flight.stage = "waiting";
             flight.elapsed = 0;
-            flight.trail.length = 0;
+            flightTrailCount = 0;
+            flightTrailCursor = 0;
           } else {
             flight.source.visible = true;
             scene.remove(flight.sprite);
             flight.sprite.material.dispose();
             activePhotoStar = null;
             flight = null;
+            flightTrailCount = 0;
+            flightTrailCursor = 0;
           }
         }
       }
@@ -2002,25 +2113,32 @@
       });
       const clock = new THREE.Clock();
       let elapsed = 0,
-        fireworkIndex = 0;
+        fireworkIndex = 0,
+        animationFrameId = 0;
       const fireworkTimes = [1.15, 3.05, 4.95];
       const fireworkColors = ["#c7cbe3", "#e5c6d2", "#ecd9b7"];
       function animate() {
-        requestAnimationFrame(animate);
+        if (document.hidden) {
+          animationFrameId = 0;
+          return;
+        }
+        animationFrameId = requestAnimationFrame(animate);
         const dt = Math.min(clock.getDelta(), 0.04);
         elapsed += dt;
         // 绘制星星闪烁，避免额外依赖
         ctx.clearRect(0, 0, innerWidth, innerHeight);
+        ctx.fillStyle = "rgb(210,232,255)";
+        ctx.shadowColor = "#8fcfff";
         for (const s of stars) {
           const alpha =
             0.25 + 0.7 * (0.5 + 0.5 * Math.sin(elapsed * s.s + s.p));
           ctx.beginPath();
           ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(210,232,255,${alpha})`;
-          ctx.shadowColor = "#8fcfff";
-          ctx.shadowBlur = s.r * 5;
+          ctx.globalAlpha = alpha;
+          ctx.shadowBlur = s.r * (reduceEffects ? 3.5 : 5);
           ctx.fill();
         }
+        ctx.globalAlpha = 1;
         ctx.shadowBlur = 0;
         if (sceneState === "tree" && introProgress >= 1 && !flight) {
           tree.rotation.y = elapsed * 0.16;
@@ -2051,8 +2169,14 @@
         const coreEase =
           Math.min(1, introAge / 6.8) ** 2 *
           (3 - 2 * Math.min(1, introAge / 6.8));
-        baseGlow.material.opacity = 0.16 + 0.54 * coreEase;
-        baseGlow.scale.set(0.95 + 2.95 * coreEase, 0.34 + 0.38 * coreEase, 1);
+        baseGlow.material.opacity =
+          0.16 + 0.54 * coreEase * (reduceEffects ? 0.88 : 1);
+        const baseGlowScale = reduceEffects ? 0.78 : 1;
+        baseGlow.scale.set(
+          (0.95 + 2.95 * coreEase) * baseGlowScale,
+          (0.34 + 0.38 * coreEase) * baseGlowScale,
+          1,
+        );
         const topperRadius = spiralBaseRadius * (1 - topperEase),
           topperAngle =
             spiralStartAngle + topperEase * Math.PI * 2 * spiralTurns;
@@ -2150,13 +2274,32 @@
         drawFlightTrail();
         renderer.render(scene, camera);
       }
-      animate();
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          if (animationFrameId) cancelAnimationFrame(animationFrameId);
+          animationFrameId = 0;
+          if (clock.running) clock.stop();
+          trailCtx.clearRect(0, 0, innerWidth, innerHeight);
+          vortexCtx.clearRect(0, 0, innerWidth, innerHeight);
+          flightTrailHasContent = false;
+          vortexTrailActive = false;
+          previousVortex.fill(Number.NaN);
+          flightTrailCount = 0;
+          flightTrailCursor = 0;
+          topperTrailCount = 0;
+          topperTrailCursor = 0;
+        } else {
+          clock.start();
+          if (!animationFrameId) animationFrameId = requestAnimationFrame(animate);
+        }
+      });
+      if (!document.hidden) animationFrameId = requestAnimationFrame(animate);
       addEventListener("resize", () => {
         camera.aspect = innerWidth / innerHeight;
         camera.updateProjectionMatrix();
         camera.position.z = Math.max(9.2, 5.4 / camera.aspect);
         renderer.setSize(innerWidth, innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setPixelRatio(getRenderPixelRatio());
       });
     </script>
     <canvas id="scene"></canvas>
