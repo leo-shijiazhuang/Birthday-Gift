@@ -550,7 +550,7 @@
       </article>
     </div>
     <!-- 背景音乐只在用户首次操作后播放，以符合手机浏览器的自动播放限制。 -->
-    <audio id="bgm" loop preload="auto">
+    <audio id="bgm" loop preload="auto" playsinline webkit-playsinline>
       <source src="bgm.mp4" type="audio/mp4" />
     </audio>
     <script type="module">
